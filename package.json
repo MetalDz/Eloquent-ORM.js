@@ -71,6 +71,7 @@
     "dist",
     "esm/**/*",
     "src/cli/templates/**/*",
+    "AI_GUIDE.md",
     "README.md",
     "CHANGELOG.md",
     "PACKAGE-UPDATE-SUMMARY.md"

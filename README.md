@@ -52,6 +52,18 @@ Database and cache drivers are optional peer dependencies. Install only the adap
 
 You can install more than one driver when using multiple named connections in the same app. The ORM loads a driver when that connection is selected; see the [multi-connection strategy](https://alphaconsultings.mintlify.app/orm/multi-connection-strategy).
 
+## AI coding-agent guidance
+
+If an AI coding agent is helping build your application, start with the packaged [AI_GUIDE.md](./AI_GUIDE.md). It summarizes driver selection, model/query conventions, transaction rules, and validation practices for this ORM.
+
+To gather project-specific context and generate agent instructions, a project plan, and task folders, run:
+
+```bash
+npx eloquent init --ai
+```
+
+The command records selected drivers but does not install them. It creates or updates the Eloquent ORM section of `AGENTS.md`, writes `plan/PROJECT_PLAN.md`, and creates `test/`.
+
 ## Prerequisites
 
 <!-- supported-prerequisites:start -->

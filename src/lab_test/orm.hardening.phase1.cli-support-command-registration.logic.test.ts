@@ -23,6 +23,8 @@ describe("ORM hardening phase 1 - CLI support command registration extraction", 
     const content = fs.readFileSync(helperPath, "utf8");
 
     expect(content).toContain("export function registerCliSupportCommands");
+    expect(content).toContain('.command("init")');
+    expect(content).toContain('option("--ai"');
     expect(content).toContain('.command("cache:clear")');
     expect(content).toContain('.command("cache:stats")');
     expect(content).toContain('.command("factory:status")');

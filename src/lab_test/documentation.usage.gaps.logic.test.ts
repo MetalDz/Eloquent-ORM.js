@@ -5,7 +5,7 @@ describe("documentation usage gaps smoke coverage", () => {
   const rootDir = process.cwd();
   const packageJson = JSON.parse(
     fs.readFileSync(path.resolve(rootDir, "package.json"), "utf8"),
-  ) as { name?: string; version?: string };
+  ) as { name?: string; version?: string; files?: string[] };
   const packageName = packageJson.name ?? "@alpha.consultings/eloquent-orm.js";
   const packageVersion = packageJson.version ?? "1.0.0";
 
@@ -30,7 +30,20 @@ describe("documentation usage gaps smoke coverage", () => {
       path.resolve(rootDir, "docs/getting-started/usage-guides.mdx"),
       "utf8",
     );
+    const aiGuide = fs.readFileSync(
+      path.resolve(rootDir, "AI_GUIDE.md"),
+      "utf8",
+    );
+    const readme = fs.readFileSync(path.resolve(rootDir, "README.md"), "utf8");
 
+    expect(packageJson.files).toContain("AI_GUIDE.md");
+    expect(readme).toContain("[AI_GUIDE.md](./AI_GUIDE.md)");
+    expect(aiGuide).toContain("Do not write raw SQL or make unbound model calls");
+    expect(aiGuide).toContain("Appointment.useTransaction(tx)");
+    expect(aiGuide).toContain("optional peer dependencies");
+    expect(aiGuide).toContain("Do not run destructive migration, reset, or fresh commands against production");
+    expect(aiGuide).toContain("plan/<task-slug>.md");
+    expect(aiGuide).toContain("<task-slug>.test.ts");
     expect(intro).toContain("TypeScript Eloquent ORM");
     expect(intro).toContain(`Version: \`${packageVersion}\``);
     expect(installation).toContain(`npm install ${packageName} express`);
@@ -153,6 +166,8 @@ describe("documentation usage gaps smoke coverage", () => {
     expect(generators).toContain("restore");
     expect(commands).toContain("`make:controller`: generate an Express-oriented CRUD controller");
     expect(commands).toContain("`make:service`: generate a service layer around model CRUD");
+    expect(commands).toContain("`init --ai`");
+    expect(commands).toContain("Selected driver packages are recorded in the project plan only");
     expect(commands).toContain("`cache:stats`: inspect runtime cache activity");
     expect(commands).toContain("`cache:clear`: clear cache keys and registry state");
     expect(controllers).toContain("eloquent make:controller User --soft");

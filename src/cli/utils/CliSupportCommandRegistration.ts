@@ -4,8 +4,22 @@ import { cacheClear } from "../commands/cacheClear.js";
 import { cacheStats } from "../commands/cacheStats.js";
 import { factoryStatus } from "../commands/factoryStatus.js";
 import { CLI_COMMAND_CATALOG } from "./CliCommandCatalog.js";
+import { initAiProject } from "../commands/initAi.js";
+import { runCliAction } from "./CliActionRuntime.js";
 
 export function registerCliSupportCommands(program: Command): void {
+  program
+    .command("init")
+    .option("--ai", "Gather project details and create AI guidance")
+    .description("Initialize project setup files")
+    .action(async (options: { ai?: boolean }) => {
+      if (!options.ai) {
+        console.log(chalk.gray("Use `eloquent init --ai` to create AI project guidance."));
+        return;
+      }
+      await runCliAction(() => initAiProject());
+    });
+
   program
     .command("cache:clear")
     .description("Clear all ORM cache data and registry")

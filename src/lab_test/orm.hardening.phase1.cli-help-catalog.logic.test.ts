@@ -19,6 +19,7 @@ describe("ORM hardening phase 1 - CLI help catalog extraction", () => {
   test("shared catalog covers the public CLI help surface", () => {
     const commands = CLI_COMMAND_CATALOG.map((entry) => entry.Command);
 
+    expect(commands).toContain("init --ai");
     expect(commands).toContain("make:model <name>");
     expect(commands).toContain("make:registry");
     expect(commands).toContain("make:scenario <name>");

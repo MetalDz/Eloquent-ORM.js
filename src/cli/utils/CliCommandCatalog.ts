@@ -5,6 +5,10 @@ export type CliCommandCatalogEntry = {
 
 export const CLI_COMMAND_CATALOG: CliCommandCatalogEntry[] = [
   {
+    Command: "init --ai",
+    Description: "Gather project context and create AI, plan, and test guidance",
+  },
+  {
     Command: "make:model <name>",
     Description:
       "--test --mongo --with-migration --attrs-from-schema --force --yes",

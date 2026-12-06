@@ -15,6 +15,7 @@ const canSpawn = !spawnProbe.error;
 const describeIfBuilt = hasBuiltCli && canSpawn ? describe : describe.skip;
 
 const commandHelpMatrix: Array<{ label: string; args: string[] }> = [
+  { label: "init", args: ["init", "--help"] },
   { label: "make:model", args: ["make:model", "--help"] },
   { label: "make:registry", args: ["make:registry", "--help"] },
   { label: "make:controller", args: ["make:controller", "--help"] },
@@ -67,6 +68,12 @@ describeIfBuilt("CLI command help validation", () => {
     const res = runCli(["--help"]);
     assertOk(res, ["--help"]);
     expect(res.combined.toLowerCase()).toContain("usage");
+  });
+
+  test("init help exposes the AI project setup option", () => {
+    const res = runCli(["init", "--help"]);
+    assertOk(res, ["init", "--help"]);
+    expect(res.combined).toContain("--ai");
   });
 
   test("migrate:run help exposes connection targeting flags", () => {
