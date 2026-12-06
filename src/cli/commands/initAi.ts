@@ -28,12 +28,36 @@ export type AiInitPrompt = (
   defaultValue: string,
 ) => Promise<string>;
 
+export interface AiInitProjectDefaults {
+  projectName: string;
+  framework: string;
+  uiDesignSystem: string;
+  drivers: AiInitDriver[];
+  testFramework: string;
+  detectedFromPackageJson: boolean;
+}
+
 export interface AiInitWriteResult {
   files: Array<{
     path: string;
     status: "created" | "updated" | "unchanged";
   }>;
-  testDirectoryCreated: boolean;
+  specDirectoryCreated: boolean;
+  specPlaceholderCreated: boolean;
+  suggestedInstallCommand: string | null;
+}
+
+interface PreparedAiProjectFile {
+  path: string;
+  absolutePath: string;
+  content: string;
+  status: "created" | "updated" | "unchanged";
+}
+
+interface PreparedAiProjectContext {
+  files: PreparedAiProjectFile[];
+  specDirectoryCreated: boolean;
+  specPlaceholderCreated: boolean;
   suggestedInstallCommand: string | null;
 }
 
@@ -74,76 +98,157 @@ function parseList(value: string): string[] {
     .filter(Boolean);
 }
 
-async function collectAnswers(
-  ask: AiInitPrompt,
-  defaultProjectName: string,
-): Promise<AiProjectInitAnswers> {
-  const projectName = normalizeText(
-    await ask("Project name", defaultProjectName),
-    defaultProjectName,
-  );
-  const projectPurpose = normalizeText(
-    await ask("What problem will this project solve?", "Not specified yet"),
-    "Not specified yet",
-  );
-  const featuresInput = normalizeText(
-    await ask("Main features, comma-separated", "Not specified yet"),
-    "Not specified yet",
-  );
-  const coreFeatures =
-    featuresInput === "Not specified yet"
-      ? []
-      : parseList(featuresInput);
-  const framework = normalizeText(
-    await ask("Framework and runtime stack", "Node.js and TypeScript"),
-    "Node.js and TypeScript",
-  );
-  const architecture = normalizeText(
-    await ask(
-      "Architecture pattern (MVC, DDD, layered, hexagonal, or other)",
-      "MVC",
-    ),
-    "MVC",
-  );
-  const uiDesignSystem = normalizeText(
-    await ask(
-      "UI design system or component library (use none if not applicable)",
-      "None / not applicable",
-    ),
-    "None / not applicable",
-  );
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
 
-  let drivers: AiInitDriver[] = [];
-  while (true) {
-    const driversInput = await ask(
-      "Database/cache drivers to use (mysql, pg, sqlite, mongo, memcached; comma-separated). Selection is recorded only; no packages are installed.",
-      "none",
-    );
-    try {
-      drivers = parseAiInitDrivers(driversInput);
-      break;
-    } catch (error) {
-      console.error(error instanceof Error ? error.message : String(error));
+function getNodeErrorCode(error: unknown): string | undefined {
+  if (typeof error !== "object" || error === null || !("code" in error)) {
+    return undefined;
+  }
+  return typeof error.code === "string" ? error.code : undefined;
+}
+
+function getDependencyNames(packageMetadata: Record<string, unknown>): Set<string> {
+  const dependencies = new Set<string>();
+  for (const section of ["dependencies", "devDependencies"]) {
+    const values = packageMetadata[section];
+    if (isRecord(values)) {
+      for (const [name, version] of Object.entries(values)) {
+        if (typeof version === "string") {
+          dependencies.add(name);
+        }
+      }
+    }
+  }
+  return dependencies;
+}
+
+function detectFramework(dependencies: Set<string>): string {
+  const frameworkPackages: Array<[string, string]> = [
+    ["next", "Next.js"],
+    ["@nestjs/core", "NestJS"],
+    ["express", "Express"],
+    ["fastify", "Fastify"],
+    ["hono", "Hono"],
+    ["koa", "Koa"],
+    ["react", "React"],
+    ["vue", "Vue"],
+    ["svelte", "Svelte"],
+    ["@angular/core", "Angular"],
+  ];
+  const detected = frameworkPackages
+    .filter(([packageName]) => dependencies.has(packageName))
+    .map(([, label]) => label);
+
+  if (dependencies.has("next")) {
+    const nextFrameworks = detected.filter((name) => name !== "React");
+    if (dependencies.has("typescript")) {
+      nextFrameworks.push("TypeScript");
+    }
+    return nextFrameworks.join(", ");
+  }
+
+  if (dependencies.has("typescript")) {
+    detected.push("TypeScript");
+  }
+  if (detected.length > 0) {
+    return detected.join(", ");
+  }
+  return dependencies.has("typescript") ? "Node.js and TypeScript" : "Node.js";
+}
+
+function detectUiDesignSystem(dependencies: Set<string>): string {
+  const designSystems: Array<[string, string]> = [
+    ["tailwindcss", "Tailwind CSS"],
+    ["@mui/material", "Material UI"],
+    ["@chakra-ui/react", "Chakra UI"],
+    ["@mantine/core", "Mantine"],
+    ["bootstrap", "Bootstrap"],
+  ];
+  const detected = designSystems
+    .filter(([packageName]) => dependencies.has(packageName))
+    .map(([, label]) => label);
+  return detected.length > 0 ? detected.join(", ") : "None / not applicable";
+}
+
+function detectTestFramework(
+  packageMetadata: Record<string, unknown>,
+  dependencies: Set<string>,
+): string {
+  const scripts = packageMetadata.scripts;
+  if (isRecord(scripts)) {
+    for (const scriptName of ["test", "test:unit", "test:e2e"]) {
+      const script = scripts[scriptName];
+      if (typeof script === "string" && script.trim()) {
+        const command =
+          scriptName === "test" ? "npm test" : `npm run ${scriptName}`;
+        return `${command} (${script.trim()})`;
+      }
     }
   }
 
-  const testFramework = normalizeText(
-    await ask(
-      "Test framework or test command (or leave as default to detect it later)",
-      "Use the existing project test setup",
-    ),
-    "Use the existing project test setup",
+  const testRunners: Array<[string, string]> = [
+    ["jest", "Jest"],
+    ["vitest", "Vitest"],
+    ["mocha", "Mocha"],
+    ["ava", "AVA"],
+    ["@playwright/test", "Playwright Test"],
+  ];
+  const detected = testRunners.find(([packageName]) =>
+    dependencies.has(packageName),
+  );
+  return detected?.[1] ?? "Use the existing project test setup";
+}
+
+export function detectAiInitProjectDefaults(
+  cwd = process.cwd(),
+): AiInitProjectDefaults {
+  const packagePath = path.join(cwd, "package.json");
+  let packageContent: string;
+  try {
+    packageContent = fs.readFileSync(packagePath, "utf8");
+  } catch (error) {
+    if (getNodeErrorCode(error) === "ENOENT") {
+      return {
+        projectName: path.basename(cwd),
+        framework: "Node.js and TypeScript",
+        uiDesignSystem: "None / not applicable",
+        drivers: [],
+        testFramework: "Use the existing project test setup",
+        detectedFromPackageJson: false,
+      };
+    }
+    throw error;
+  }
+
+  let parsedPackage: unknown;
+  try {
+    parsedPackage = JSON.parse(packageContent);
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    throw new Error(`Unable to read project defaults: ${packagePath} is invalid JSON (${reason}).`);
+  }
+  if (!isRecord(parsedPackage)) {
+    throw new Error(`Unable to read project defaults: ${packagePath} must contain a JSON object.`);
+  }
+
+  const dependencies = getDependencyNames(parsedPackage);
+  const packageName =
+    typeof parsedPackage.name === "string" && parsedPackage.name.trim()
+      ? parsedPackage.name.trim()
+      : path.basename(cwd);
+  const drivers = (Object.keys(AI_INIT_DRIVER_PACKAGES) as AiInitDriver[]).filter(
+    (driver) => dependencies.has(AI_INIT_DRIVER_PACKAGES[driver].packageName),
   );
 
   return {
-    projectName,
-    projectPurpose,
-    coreFeatures,
-    framework,
-    architecture,
-    uiDesignSystem,
+    projectName: packageName,
+    framework: detectFramework(dependencies),
+    uiDesignSystem: detectUiDesignSystem(dependencies),
     drivers,
-    testFramework,
+    testFramework: detectTestFramework(parsedPackage, dependencies),
+    detectedFromPackageJson: true,
   };
 }
 
@@ -201,7 +306,7 @@ ${installCommand}
 - Treat this document as the initial project brief; confirm missing requirements before making significant architectural choices.
 - Read the Eloquent ORM \`AI_GUIDE.md\` and the installed package's TypeScript declarations before using ORM APIs.
 - Keep secrets out of plans, source files, command output, and generated examples.
-- Track each task in a dedicated \`plan/<task-slug>.md\` file and a matching test file under \`test/\`.
+- Track each task in a dedicated \`plan/<task-slug>.md\` file and a matching test file under \`spec/\`.
 `;
 }
 
@@ -237,10 +342,10 @@ function buildAgentInstructions(answers: AiProjectInitAnswers): string {
 For every task, including documentation and configuration tasks:
 
 1. Before editing, create or update \`plan/<task-slug>.md\` with the goal, scope, acceptance criteria, and validation plan.
-2. Create or update a matching test file under \`test/\`, using the project's language and test runner (for example, \`<task-slug>.test.ts\` or \`<task-slug>.test.js\`). The test must verify the task's behavior or, for docs/config-only changes, the relevant documentation/configuration contract. Do not create empty placeholder tests.
+2. Create or update a matching test file under \`spec/\`, using the project's language and test runner (for example, \`<task-slug>.test.ts\` or \`<task-slug>.test.js\`). The test must verify the task's behavior or, for docs/config-only changes, the relevant documentation/configuration contract. Do not create empty placeholder tests.
 3. Update the plan with changed files and test results, and mark the task complete only after validation passes.
 
-Keep the initial project brief in \`plan/PROJECT_PLAN.md\`; use a separate plan and test file for each subsequent task.
+Keep the initial project brief in \`plan/PROJECT_PLAN.md\`; use a separate plan and test file under \`spec/\` for each subsequent task.
 
 ## Safety and validation
 
@@ -250,13 +355,29 @@ Keep the initial project brief in \`plan/PROJECT_PLAN.md\`; use a separate plan 
 `;
 }
 
-function upsertManagedSection(filePath: string, body: string): "created" | "updated" | "unchanged" {
+function prepareManagedSection(
+  filePath: string,
+  relativePath: string,
+  body: string,
+): PreparedAiProjectFile {
   const wrappedBody = `${managedStart}\n${body.trim()}\n${managedEnd}`;
   let nextContent = `${wrappedBody}\n`;
   let status: "created" | "updated" | "unchanged" = "created";
+  let existing: string | undefined;
 
-  if (fs.existsSync(filePath)) {
-    const existing = fs.readFileSync(filePath, "utf8");
+  try {
+    const fileStat = fs.lstatSync(filePath);
+    if (fileStat.isSymbolicLink() || !fileStat.isFile()) {
+      throw new Error(`Refusing to overwrite ${filePath}: expected a regular file.`);
+    }
+    existing = fs.readFileSync(filePath, "utf8");
+  } catch (error) {
+    if (getNodeErrorCode(error) !== "ENOENT") {
+      throw error;
+    }
+  }
+
+  if (existing !== undefined) {
     const hasStart = existing.includes(managedStart);
     const hasEnd = existing.includes(managedEnd);
 
@@ -282,24 +403,22 @@ function upsertManagedSection(filePath: string, body: string): "created" | "upda
         existing.slice(endAfterMarker);
       status = nextContent === existing ? "unchanged" : "updated";
     } else {
-      nextContent = `${existing.trimEnd()}\n\n${wrappedBody}\n`;
+      const currentContent = existing.trimEnd();
+      nextContent = currentContent
+        ? `${currentContent}\n\n${wrappedBody}\n`
+        : `${wrappedBody}\n`;
       status = "updated";
     }
   }
 
-  if (status !== "unchanged") {
-    fs.mkdirSync(path.dirname(filePath), { recursive: true });
-    fs.writeFileSync(filePath, nextContent, "utf8");
-  }
-
-  return status;
+  return { path: relativePath, absolutePath: filePath, content: nextContent, status };
 }
 
-export function writeAiProjectContext(
+function normalizeAnswers(
   answers: AiProjectInitAnswers,
   cwd = process.cwd(),
-): AiInitWriteResult {
-  const normalizedAnswers: AiProjectInitAnswers = {
+): AiProjectInitAnswers {
+  return {
     ...answers,
     projectName: normalizeText(answers.projectName, path.basename(cwd)),
     projectPurpose: normalizeText(answers.projectPurpose, "Not specified yet"),
@@ -317,31 +436,53 @@ export function writeAiProjectContext(
       normalizeText(feature, ""),
     ).filter(Boolean),
   };
+}
 
+function prepareAiProjectContext(
+  answers: AiProjectInitAnswers,
+  cwd: string,
+): PreparedAiProjectContext {
+  const normalizedAnswers = normalizeAnswers(answers, cwd);
   const agentInstructionsPath = path.join(cwd, "AGENTS.md");
   const projectPlanPath = path.join(cwd, "plan", "PROJECT_PLAN.md");
   const files = [
-    {
-      path: "AGENTS.md",
-      status: upsertManagedSection(
-        agentInstructionsPath,
-        buildAgentInstructions(normalizedAnswers),
-      ),
-    },
-    {
-      path: path.join("plan", "PROJECT_PLAN.md"),
-      status: upsertManagedSection(
-        projectPlanPath,
-        buildProjectPlan(normalizedAnswers),
-      ),
-    },
+    prepareManagedSection(
+      agentInstructionsPath,
+      "AGENTS.md",
+      buildAgentInstructions(normalizedAnswers),
+    ),
+    prepareManagedSection(
+      projectPlanPath,
+      path.join("plan", "PROJECT_PLAN.md"),
+      buildProjectPlan(normalizedAnswers),
+    ),
   ];
 
-  const testDirectoryPath = path.join(cwd, "test");
-  const testDirectoryExisted = fs.existsSync(testDirectoryPath);
-  fs.mkdirSync(testDirectoryPath, { recursive: true });
-  if (fs.readdirSync(testDirectoryPath).length === 0) {
-    fs.writeFileSync(path.join(testDirectoryPath, ".gitkeep"), "", "utf8");
+  const specDirectoryPath = path.join(cwd, "spec");
+  let specDirectoryExisted = true;
+  let specDirectoryEntries: string[];
+  try {
+    const directoryStat = fs.lstatSync(specDirectoryPath);
+    if (directoryStat.isSymbolicLink() || !directoryStat.isDirectory()) {
+      throw new Error(`Refusing to use ${specDirectoryPath}: expected a directory.`);
+    }
+    specDirectoryEntries = fs.readdirSync(specDirectoryPath);
+  } catch (error) {
+    if (getNodeErrorCode(error) !== "ENOENT") {
+      throw error;
+    }
+    specDirectoryExisted = false;
+    specDirectoryEntries = [];
+  }
+
+  const specPlaceholderCreated = specDirectoryEntries.length === 0;
+  if (specPlaceholderCreated) {
+    files.push({
+      path: path.join("spec", ".gitkeep"),
+      absolutePath: path.join(specDirectoryPath, ".gitkeep"),
+      content: "",
+      status: "created",
+    });
   }
 
   const selectedPackages = normalizedAnswers.drivers.map(
@@ -350,7 +491,8 @@ export function writeAiProjectContext(
 
   return {
     files,
-    testDirectoryCreated: !testDirectoryExisted,
+    specDirectoryCreated: !specDirectoryExisted,
+    specPlaceholderCreated,
     suggestedInstallCommand:
       selectedPackages.length > 0
         ? `npm install ${selectedPackages.join(" ")}`
@@ -358,8 +500,215 @@ export function writeAiProjectContext(
   };
 }
 
+function toWriteResult(
+  prepared: PreparedAiProjectContext,
+): AiInitWriteResult {
+  return {
+    files: prepared.files.map(({ path: filePath, status }) => ({
+      path: filePath,
+      status,
+    })),
+    specDirectoryCreated: prepared.specDirectoryCreated,
+    specPlaceholderCreated: prepared.specPlaceholderCreated,
+    suggestedInstallCommand: prepared.suggestedInstallCommand,
+  };
+}
+
+function writePreparedAiProjectContext(
+  prepared: PreparedAiProjectContext,
+): AiInitWriteResult {
+  for (const file of prepared.files) {
+    if (file.status === "unchanged") {
+      continue;
+    }
+    fs.mkdirSync(path.dirname(file.absolutePath), { recursive: true });
+    fs.writeFileSync(file.absolutePath, file.content, "utf8");
+  }
+  return toWriteResult(prepared);
+}
+
+export function writeAiProjectContext(
+  answers: AiProjectInitAnswers,
+  cwd = process.cwd(),
+): AiInitWriteResult {
+  return writePreparedAiProjectContext(prepareAiProjectContext(answers, cwd));
+}
+
+function formatProjectReview(
+  answers: AiProjectInitAnswers,
+  preview: AiInitWriteResult,
+): string {
+  const features =
+    answers.coreFeatures.length > 0
+      ? answers.coreFeatures.map((feature) => `  - ${feature}`).join("\n")
+      : "  - Not specified yet";
+  const driverLines =
+    answers.drivers.length > 0
+      ? answers.drivers
+          .map((driver) => {
+            const details = AI_INIT_DRIVER_PACKAGES[driver];
+            return `  - ${details.label} (${details.packageName})`;
+          })
+          .join("\n")
+      : "  - None selected";
+  const fileLines = preview.files
+    .map((file) => `  - ${file.status}: ${file.path}`)
+    .join("\n");
+  const specDirectoryStatus = preview.specDirectoryCreated
+    ? "will be created"
+    : "already exists";
+  const installNote = preview.suggestedInstallCommand
+    ? `Suggested later (not run): ${preview.suggestedInstallCommand}`
+    : "No driver packages will be installed.";
+
+  return `\nReview your project setup
+
+  Project: ${answers.projectName}
+  Purpose: ${answers.projectPurpose}
+  Framework: ${answers.framework}
+  Architecture: ${answers.architecture}
+  UI system: ${answers.uiDesignSystem}
+  Test setup: ${answers.testFramework}
+  Main features:
+${features}
+  Drivers:
+${driverLines}
+
+Files to create or update:
+${fileLines}
+  spec/ directory: ${specDirectoryStatus}
+
+${installNote}
+No application source will be scaffolded.`;
+}
+
+async function collectAnswers(
+  ask: AiInitPrompt,
+  defaults: AiInitProjectDefaults,
+  output: (message: string) => void,
+): Promise<AiProjectInitAnswers> {
+  const projectName = normalizeText(
+    await ask("[1/8] Project name", defaults.projectName),
+    defaults.projectName,
+  );
+  const projectPurpose = normalizeText(
+    await ask("[2/8] What problem will this project solve?", "Not specified yet"),
+    "Not specified yet",
+  );
+  const featuresInput = normalizeText(
+    await ask("[3/8] Main features, comma-separated", "Not specified yet"),
+    "Not specified yet",
+  );
+  const coreFeatures =
+    featuresInput === "Not specified yet"
+      ? []
+      : parseList(featuresInput);
+  const framework = normalizeText(
+    await ask("[4/8] Framework and runtime stack", defaults.framework),
+    defaults.framework,
+  );
+  const architecture = normalizeText(
+    await ask(
+      "[5/8] Architecture pattern (MVC, DDD, layered, hexagonal, or other)",
+      "MVC",
+    ),
+    "MVC",
+  );
+  const uiDesignSystem = normalizeText(
+    await ask(
+      "[6/8] UI design system or component library (use none if not applicable)",
+      defaults.uiDesignSystem,
+    ),
+    defaults.uiDesignSystem,
+  );
+
+  let drivers: AiInitDriver[] = [];
+  while (true) {
+    const driversInput = await ask(
+      "[7/8] Database/cache drivers (mysql, pg, sqlite, mongo, memcached; comma-separated). Selection is recorded only; no packages are installed.",
+      defaults.drivers.length > 0 ? defaults.drivers.join(", ") : "none",
+    );
+    try {
+      drivers = parseAiInitDrivers(driversInput);
+      break;
+    } catch (error) {
+      output(error instanceof Error ? error.message : String(error));
+    }
+  }
+
+  const testFramework = normalizeText(
+    await ask("[8/8] Test framework or test command", defaults.testFramework),
+    defaults.testFramework,
+  );
+
+  return {
+    projectName,
+    projectPurpose,
+    coreFeatures,
+    framework,
+    architecture,
+    uiDesignSystem,
+    drivers,
+    testFramework,
+  };
+}
+
+export async function runAiInitWizard(
+  ask: AiInitPrompt,
+  cwd = process.cwd(),
+  output: (message: string) => void = (message) => console.log(message),
+): Promise<void> {
+  const defaults = detectAiInitProjectDefaults(cwd);
+  output("Eloquent ORM | AI project setup");
+  output(
+    defaults.detectedFromPackageJson
+      ? "Detected project defaults from package.json. Review or change any answer."
+      : "No package.json found. Using conservative defaults; review or change any answer.",
+  );
+  output("This wizard will not install packages or scaffold application source.\n");
+
+  const answers = await collectAnswers(ask, defaults, output);
+  const prepared = prepareAiProjectContext(answers, cwd);
+  const preview = toWriteResult(prepared);
+  output(formatProjectReview(answers, preview));
+
+  let confirmed = false;
+  while (true) {
+    const response = (await ask("[Review] Apply these changes? (yes/no)", "yes"))
+      .trim()
+      .toLowerCase();
+    if (response === "" || response === "y" || response === "yes") {
+      confirmed = true;
+      break;
+    }
+    if (response === "n" || response === "no") {
+      break;
+    }
+    output("Please answer yes or no.");
+  }
+
+  if (!confirmed) {
+    output("Setup cancelled. No files were changed.");
+    return;
+  }
+
+  const result = writePreparedAiProjectContext(prepared);
+  output("\nSetup complete:");
+  for (const file of result.files) {
+    output(`  ${file.status.padEnd(9)} ${file.path}`);
+  }
+  output(`  spec/ directory ${result.specDirectoryCreated ? "created" : "kept"}`);
+  if (result.suggestedInstallCommand) {
+    output(
+      `Driver packages were recorded only. Not installed. Suggested later: ${result.suggestedInstallCommand}`,
+    );
+  } else {
+    output("No driver packages were selected or installed.");
+  }
+}
+
 export async function initAiProject(cwd = process.cwd()): Promise<void> {
-  if (!process.stdin.isTTY) {
+  if (!process.stdin.isTTY || !process.stdout.isTTY) {
     throw new Error(
       "`eloquent init --ai` requires an interactive terminal to gather project details.",
     );
@@ -374,24 +723,9 @@ export async function initAiProject(cwd = process.cwd()): Promise<void> {
     return answer.trim() || defaultValue;
   };
 
-  let answers: AiProjectInitAnswers;
   try {
-    answers = await collectAnswers(ask, path.basename(cwd));
+    await runAiInitWizard(ask, cwd);
   } finally {
     readline.close();
-  }
-
-  const result = writeAiProjectContext(answers, cwd);
-  console.log("\nAI project context is ready:");
-  for (const file of result.files) {
-    console.log(`- ${file.path} (${file.status})`);
-  }
-  console.log(`- test/ directory ${result.testDirectoryCreated ? "created" : "kept"}`);
-  if (result.suggestedInstallCommand) {
-    console.log(
-      `Selected driver packages were recorded only. Suggested later: ${result.suggestedInstallCommand}`,
-    );
-  } else {
-    console.log("No driver packages were installed.");
   }
 }

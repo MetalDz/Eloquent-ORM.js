@@ -132,10 +132,10 @@ Transaction rules:
 For every task, including documentation and configuration tasks:
 
 1. Before editing, create or update `plan/<task-slug>.md` with the goal, scope, acceptance criteria, and validation plan.
-2. Create or update a matching test file under `test/`, using the project's language and test runner (for example, `<task-slug>.test.ts` or `<task-slug>.test.js`). The test must verify the task's behavior or, for docs/config-only changes, the relevant documentation/configuration contract. Do not create empty placeholder tests.
+2. Create or update a matching test file under `spec/`, using the project's language and test runner (for example, `<task-slug>.test.ts` or `<task-slug>.test.js`). The test must verify the task's behavior or, for docs/config-only changes, the relevant documentation/configuration contract. Do not create empty placeholder tests.
 3. Update the plan with changed files and test results, and mark the task complete only after validation passes.
 
-Keep the initial project brief in `plan/PROJECT_PLAN.md`; use a separate plan and test file for each subsequent task.
+Keep the initial project brief in `plan/PROJECT_PLAN.md`; use a separate plan and test file under `spec/` for each subsequent task.
 
 ## CLI and validation
 

@@ -43,6 +43,7 @@ describe("documentation usage gaps smoke coverage", () => {
     expect(aiGuide).toContain("optional peer dependencies");
     expect(aiGuide).toContain("Do not run destructive migration, reset, or fresh commands against production");
     expect(aiGuide).toContain("plan/<task-slug>.md");
+    expect(aiGuide).toContain("spec/");
     expect(aiGuide).toContain("<task-slug>.test.ts");
     expect(intro).toContain("TypeScript Eloquent ORM");
     expect(intro).toContain(`Version: \`${packageVersion}\``);
@@ -167,6 +168,8 @@ describe("documentation usage gaps smoke coverage", () => {
     expect(commands).toContain("`make:controller`: generate an Express-oriented CRUD controller");
     expect(commands).toContain("`make:service`: generate a service layer around model CRUD");
     expect(commands).toContain("`init --ai`");
+    expect(commands).toContain("creating `spec/`");
+    expect(commands).toContain("`spec/<task-slug>.test.*`");
     expect(commands).toContain("Selected driver packages are recorded in the project plan only");
     expect(commands).toContain("`cache:stats`: inspect runtime cache activity");
     expect(commands).toContain("`cache:clear`: clear cache keys and registry state");

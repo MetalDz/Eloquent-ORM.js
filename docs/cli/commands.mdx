@@ -7,9 +7,9 @@ description: Reference for core ORM and scenario CLI commands.
 
 ## AI project setup
 
-- `init --ai`: ask about the project purpose, framework, architecture, UI design system, test setup, and database/cache drivers; generate or update an `AGENTS.md` section and `plan/PROJECT_PLAN.md`, and create the `test/` folder.
+- `init --ai`: detect editable defaults from `package.json`, then guide the user through project name, purpose, main features, framework, architecture, UI design system, test setup, and database/cache drivers. It presents a review before creating or updating the Eloquent-managed `AGENTS.md` section and `plan/PROJECT_PLAN.md`, and creating `spec/`.
 
-Selected driver packages are recorded in the project plan only. This command does not install packages or scaffold application source. The generated agent instructions require a matching `plan/<task-slug>.md` and `test/<task-slug>.test.*` for each task.
+The wizard preserves content outside its managed `AGENTS.md` section. Selected driver packages are recorded in the project plan only; the command does not install packages or scaffold application source. The generated agent instructions require a matching `plan/<task-slug>.md` and `spec/<task-slug>.test.*` for each task.
 
 ## Generators
 

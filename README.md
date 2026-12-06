@@ -62,7 +62,7 @@ To gather project-specific context and generate agent instructions, a project pl
 npx eloquent init --ai
 ```
 
-The command records selected drivers but does not install them. It creates or updates the Eloquent ORM section of `AGENTS.md`, writes `plan/PROJECT_PLAN.md`, and creates `test/`.
+The wizard detects editable defaults from an existing `package.json`, then shows a review before writing `AGENTS.md`, `plan/PROJECT_PLAN.md`, and `spec/`. It preserves content outside its managed `AGENTS.md` section. Selected drivers are recorded only; the command does not install dependencies or scaffold application source.
 
 ## Prerequisites
 
