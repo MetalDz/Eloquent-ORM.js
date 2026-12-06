@@ -2,7 +2,7 @@ const fs = require("fs");
 const path = require("path");
 const ts = require("typescript");
 
-const SNAPSHOT_DATE = "2026-04-10";
+const SNAPSHOT_DATE = "2026-11-29";
 const SOURCE_EXTENSIONS = new Set([".ts"]);
 const TEMPLATE_EXTENSIONS = new Set([".tpl", ".ts", ".md", ".mdx"]);
 const IGNORED_SOURCE_DIRECTORIES = new Set([

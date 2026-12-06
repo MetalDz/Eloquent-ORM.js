@@ -32,14 +32,19 @@ function extractFirst(text, regex, label) {
 function buildSupportMatrix(cwd) {
   const packageJson = readJson(path.join(cwd, "package.json"));
   const ciWorkflow = readText(path.join(cwd, ".github", "workflows", "ci.yml"));
+  const packageDependency = (name) =>
+    packageJson.peerDependencies?.[name] ||
+    packageJson.dependencies?.[name] ||
+    packageJson.devDependencies?.[name] ||
+    "not-set";
 
   const node = packageJson.engines?.node || extractFirst(ciWorkflow, /node-version:\s*([0-9.x*^<>=~ -]+)/, "Node.js version");
   const mysql = extractFirst(ciWorkflow, /image:\s*mysql:([^\s]+)/, "MySQL version");
   const postgres = extractFirst(ciWorkflow, /image:\s*postgres:([^\s]+)/, "PostgreSQL version");
   const mongo = extractFirst(ciWorkflow, /image:\s*mongo:([^\s]+)/, "MongoDB version");
-  const typescript = packageJson.devDependencies?.typescript || packageJson.dependencies?.typescript || "not-set";
-  const sqliteDriver = packageJson.dependencies?.["better-sqlite3"] || "not-set";
-  const memcachedClient = packageJson.dependencies?.memcached || "not-set";
+  const typescript = packageDependency("typescript");
+  const sqliteDriver = packageDependency("better-sqlite3");
+  const memcachedClient = packageDependency("memcached");
   const memcachedServer = packageJson.docsSupportMatrix?.memcachedServer || "not-set";
 
   return {

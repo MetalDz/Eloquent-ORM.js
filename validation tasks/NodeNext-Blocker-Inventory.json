@@ -1,32 +1,32 @@
 {
-  "snapshotDate": "2026-04-10",
+  "snapshotDate": "2026-11-29",
   "packageName": "@alpha.consultings/eloquent-orm.js",
   "source": {
     "roots": [
       "src",
       "bin"
     ],
-    "totalMatches": 1414,
+    "totalMatches": 1419,
     "uniqueFiles": 327,
     "byKind": [
       {
         "kind": "runtime-qualified import/export local specifiers",
-        "matches": 1043
+        "matches": 1042
       },
       {
         "kind": "runtime-qualified dynamic local specifiers",
-        "matches": 238
+        "matches": 240
       },
       {
         "kind": "local require() calls",
-        "matches": 133
+        "matches": 137
       }
     ],
     "byArea": [
       {
         "area": "src/lab_test",
         "files": 231,
-        "matches": 1064
+        "matches": 1068
       },
       {
         "area": "src/cli",
@@ -36,7 +36,7 @@
       {
         "area": "src/core",
         "files": 42,
-        "matches": 123
+        "matches": 124
       },
       {
         "area": "other",

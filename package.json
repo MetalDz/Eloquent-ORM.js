@@ -31,7 +31,7 @@
     "access": "public"
   },
   "engines": {
-    "node": "^20 || ^22 || ^24"
+    "node": "^20 || ^22 || ^24 || >=26"
   },
   "docsSupportMatrix": {
     "memcachedServer": "1.6+"
@@ -93,6 +93,7 @@
     "test:mysql-smoke": "jest --runInBand --runTestsByPath src/lab_test/cli.integration.scenario.lifecycle.test.ts src/lab_test/cli.integration.make-migration.targeting.test.ts src/lab_test/cli.integration.migrate.targeting.test.ts src/lab_test/cli.integration.seed-and-demo.targeting.test.ts src/lab_test/cli.integration.factory-status.targeting.test.ts src/lab_test/migration.tracker.logic.test.ts src/lab_test/cache.commands.logic.test.ts",
     "coverage:misses": "npm run test:coverage && node scripts/coverage-misses.cjs",
     "test:critical": "jest --runInBand src/lab_test/cli.integration.scenario.lifecycle.test.ts src/lab_test/cli.integration.make-migration.targeting.test.ts src/lab_test/cli.integration.migrate.targeting.test.ts src/lab_test/cli.integration.seed-and-demo.targeting.test.ts src/lab_test/cli.integration.factory-status.targeting.test.ts src/lab_test/migration.tracker.logic.test.ts src/lab_test/cache.commands.logic.test.ts",
+    "test:critical:docker": "docker compose -f docker-compose.coverage-debug.yml build --no-cache coverage-debug && docker compose -f docker-compose.coverage-debug.yml run --rm coverage-debug sh -c \"npm run build && npm run test:critical\"",
     "test:pack-smoke": "npm run build && node scripts/pack-smoke.js",
     "test:coverage:docker": "docker compose -f docker-compose.coverage-debug.yml build --no-cache coverage-debug && docker compose -f docker-compose.coverage-debug.yml run --rm coverage-debug",
     "test:pack-smoke:docker": "docker compose -f docker-compose.coverage-debug.yml build --no-cache pack-smoke && docker compose -f docker-compose.coverage-debug.yml run --rm pack-smoke",
@@ -102,17 +103,36 @@
   },
   "dependencies": {
     "@faker-js/faker": "^10.1.0",
-    "better-sqlite3": "12.2.0",
     "chalk": "^5.6.2",
     "commander": "^12.1.0",
     "dotenv": "^17.2.3",
     "figlet": "^1.9.3",
-    "memcached": "^2.2.2",
-    "mongodb": "^6.20.0",
-    "mysql2": "^3.15.2",
-    "pg": "^8.16.3",
-    "ts-node": "^10.9.2",
-    "typescript": "^5.9.3"
+    "ts-node": "^10.9.2"
+  },
+  "peerDependencies": {
+    "better-sqlite3": ">=12.2.0",
+    "memcached": ">=2.2.2",
+    "mongodb": ">=6.20.0",
+    "mysql2": ">=3.15.2",
+    "pg": ">=8.16.3",
+    "typescript": ">=5.9.3"
+  },
+  "peerDependenciesMeta": {
+    "better-sqlite3": {
+      "optional": true
+    },
+    "memcached": {
+      "optional": true
+    },
+    "mongodb": {
+      "optional": true
+    },
+    "mysql2": {
+      "optional": true
+    },
+    "pg": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@mintlify/cli": "^4.0.1049",
@@ -128,10 +148,16 @@
     "@types/memcached": "^2.2.10",
     "@types/node": "^22.18.12",
     "@types/pg": "^8.15.5",
+    "better-sqlite3": "^13.2.0",
     "express": "^5.1.0",
     "jest": "^30.2.0",
+    "memcached": ">=2.2.2",
+    "mongodb": ">=6.20.0",
+    "mysql2": ">=3.15.2",
+    "pg": ">=8.16.3",
     "semantic-release": "^24.2.9",
-    "ts-jest": "^29.4.5"
+    "ts-jest": "^29.4.5",
+    "typescript": ">=5.9.3"
   },
   "overrides": {
     "@mintlify/link-rot": {

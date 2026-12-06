@@ -9,19 +9,17 @@
 [![docs](https://img.shields.io/badge/docs-official-blue)](https://alphaconsultings.mintlify.app/)
 [![Socket Badge](https://badge.socket.dev/npm/package/@alpha.consultings/eloquent-orm.js)](https://socket.dev/npm/package/@alpha.consultings/eloquent-orm.js)
 
-Quick info:
-- Package: `@alpha.consultings/eloquent-orm.js`
-Laravel-inspired ORM + CLI for Node.js + TypeScript with SQL and MongoDB runtime support.
+Laravel-inspired ORM and CLI for Node.js and TypeScript, with SQL and MongoDB runtime support.
 
-## New release : 
+## Latest release
 <!-- package-quick-info:start -->
 Quick info:
 - Package: `@alpha.consultings/eloquent-orm.js`
 - Version: `v1.3.0`
-- Latest release: `v1.1.4 latest`
-- What's new: [Fix release. PostgreSQL boolean defaults, dependency-safe create ordering, and CLI version reporting are now aligned with the package contract.](https://alphaconsultings.mintlify.app/release/latest-release-summary)
-- Old release: `v1.1.3`
-- Latest update: Keep the relational DDL and safe-diff model contract from `1.1.0`, emit PostgreSQL boolean defaults as `TRUE` / `FALSE` instead of `0` / `1`, order brand-new create migrations by dependencies declared in both `static schema` and `static database.foreignKeys`, resolve the shipped CLI banner version from `package.json` instead of the stale `v1.0` literal, and lock the CLI SemVer rule in the published versioning policy while preserving the clean NodeNext source-tree, CommonJS `dist/*` build, and `100%` coverage baseline.
+- Latest release: `v1.3.0 latest`
+- What's new: [Transaction-scoped ORM helpers and SQL lock support are available in the latest release.](https://alphaconsultings.mintlify.app/release/latest-release-summary)
+- Old release: `v1.2.0`
+- Latest update: Added transaction-scoped ORM helpers and SQL lock support, building on the native transaction and locking support introduced in `1.2.0`.
 - Official docs: https://alphaconsultings.mintlify.app
 - Quick start: https://alphaconsultings.mintlify.app/getting-started/quick-start
 - Release history: https://alphaconsultings.mintlify.app/release/history
@@ -42,6 +40,18 @@ Quick info:
 npm install @alpha.consultings/eloquent-orm.js
 ```
 
+Database and cache drivers are optional peer dependencies. Install only the adapters used by your application:
+
+| Backend | Optional driver package | Install |
+| --- | --- | --- |
+| MySQL | `mysql2` | `npm install mysql2` |
+| PostgreSQL | `pg` | `npm install pg` |
+| MongoDB | `mongodb` | `npm install mongodb` |
+| SQLite | `better-sqlite3` | `npm install better-sqlite3` |
+| Memcached cache | `memcached` | `npm install memcached` |
+
+You can install more than one driver when using multiple named connections in the same app. The ORM loads a driver when that connection is selected; see the [multi-connection strategy](https://alphaconsultings.mintlify.app/orm/multi-connection-strategy).
+
 ## Prerequisites
 
 <!-- supported-prerequisites:start -->
@@ -49,13 +59,13 @@ The following versions are the current supported and CI-tested prerequisites.
 
 | Component | Supported / tested version |
 | --- | --- |
-| Node.js | `^20 || ^22 || ^24` |
-| TypeScript | `^5.9.3` |
+| Node.js | `^20 || ^22 || ^24 || >=26` |
+| TypeScript | `>=5.9.3` |
 | MySQL | `8.0` |
 | PostgreSQL | `16` |
 | MongoDB | `7` |
-| SQLite | `SQLite 3.x via better-sqlite3 12.2.0` |
-| Memcached | `1.6+ server, client package ^2.2.2` |
+| SQLite | `SQLite 3.x via better-sqlite3 >=12.2.0` |
+| Memcached | `1.6+ server, client package >=2.2.2` |
 <!-- supported-prerequisites:end -->
 
 Run commands with:
@@ -224,36 +234,85 @@ CLI cache helpers:
 
 ## Native runtime transactions and locking
 
-The public runtime now includes native transaction helpers for SQL and MongoDB:
+The public runtime includes native transaction helpers for SQL and MongoDB. For ORM-managed work, bind every participating model to the callback context with `.useTransaction(tx)`; do not use raw SQL or unbound model calls in these flows. Each model must use the transaction's configured connection.
 
 ```ts
 import {
   transaction,
   lockedTransaction,
 } from "@alpha.consultings/eloquent-orm.js";
+import { Appointment } from "./models/Appointment";
 
-await transaction("pg", async (tx) => {
-  await tx.execute("UPDATE users SET status = $1 WHERE id = $2", ["active", 42]);
+const appointmentId = await transaction("pg", async (tx) => {
+  const appointment = await Appointment.useTransaction(tx)
+    .where("practitioner_id", 18)
+    .where("appointment_date", "2026-04-11")
+    .forUpdate()
+    .skipLocked()
+    .first();
+
+  if (!appointment) {
+    return null;
+  }
+
+  appointment.update({ status: "confirmed" });
+  await appointment.save();
+  return appointment.id;
 });
 
-await lockedTransaction("pg", "users:42:status", async (tx) => {
-  await tx.execute("UPDATE users SET status = $1 WHERE id = $2", ["active", 42]);
+await lockedTransaction("pg", "appointments:slot:2026-04-11:09:00", async (tx) => {
+  const existing = await Appointment.useTransaction(tx)
+    .where("practitioner_id", 18)
+    .where("appointment_date", "2026-04-11")
+    .where("appointment_time", "09:00")
+    .first();
+
+  if (existing) {
+    throw new Error("slot already booked");
+  }
+
+  const created = await Appointment.useTransaction(tx).create({
+    practitioner_id: 18,
+    appointment_date: "2026-04-11",
+    appointment_time: "09:00",
+    status: "booked",
+  });
+
+  if (!created) {
+    throw new Error("Could not create the appointment.");
+  }
 });
 ```
 
-MongoDB transactions are also supported through the same public API:
+MongoDB transactions use the same model-bound pattern:
 
 ```ts
+import { Wallet } from "./models/Wallet";
+import { LedgerEntry } from "./models/LedgerEntry";
+
 await transaction("mongo", async (tx) => {
-  await tx.collection("wallets").updateOne(
-    { user_id: "u1" },
-    { $inc: { balance_minor: -500 } },
-    { session: tx.session },
-  );
+  const wallet = await Wallet.useTransaction(tx)
+    .where("user_id", "u1")
+    .first();
+
+  if (!wallet || wallet.balance_minor < 500) {
+    throw new Error("Wallet is missing or has insufficient funds.");
+  }
+
+  wallet.balance_minor -= 500;
+  await wallet.save();
+
+  await LedgerEntry.useTransaction(tx).create({
+    user_id: "u1",
+    amount_minor: 500,
+    direction: "debit",
+  });
 });
 ```
 
 Model instances also expose `withTransaction(...)` as a convenience wrapper over the model connection.
+
+The callback commits when it resolves and rolls back if it throws or rejects. See the [runtime transaction guide](https://alphaconsultings.mintlify.app/runtime/transactions) for transaction scope, locking rules, and more model-bound examples.
 
 ## Documentation
 
@@ -286,6 +345,14 @@ Start with:
 - GitHub source: https://github.com/MetalDz/Eloquent-ORM.js
 
 ## Security / Runtime Behavior
+
+### Package dependency security audit - 2026-12-06
+
+- The package's production dependency audit, `npm audit --omit=dev`, reports `0` vulnerabilities across all severities.
+- The previous production audit blocker came from the `sqlite3@5.1.7` dependency tree, including vulnerable transitive dependencies.
+- The SQLite runtime integration was replaced with `better-sqlite3`; `sqlite3` and `sqlite` were removed from the package dependency contract, and a compatibility adapter preserves the ORM connection behavior.
+- The production audit was rerun after remediation and reports `0` vulnerabilities.
+- For the package's audit scope and remediation details, see [SECURITY.md](./SECURITY.md).
 
 Some package scanners flag this package for network access and eval-like behavior. Those signals are expected for this runtime shape and should be read in context:
 

@@ -7,6 +7,138 @@ describe("LTS phase 5 DatabaseConnection coverage and ASCII cleanup", () => {
     jest.resetModules();
   });
 
+  test.each([
+    [
+      "ERR_MODULE_NOT_FOUND code",
+      Object.assign(new Error("module unavailable"), { code: "ERR_MODULE_NOT_FOUND" }),
+      true,
+    ],
+    [
+      "MODULE_NOT_FOUND code",
+      Object.assign(new Error("module unavailable"), { code: "MODULE_NOT_FOUND" }),
+      true,
+    ],
+    ["package name in error message", new Error("mysql2/promise unavailable"), true],
+    ["unrelated error", new Error("connection loader failed"), false],
+    ["non-Error value", "connection loader failed", false],
+  ] as Array<[string, unknown, boolean]>)(
+    "optional SQL driver loading handles %s",
+    async (_caseName, loadError, isMissingDriver) => {
+      const connectionName = "mysql_optional";
+      jest.doMock("mysql2/promise", () => {
+        throw loadError;
+      });
+      jest.doMock("../config/database", () => ({
+        dbConfig: {
+          connections: {
+            [connectionName]: {
+              driver: "mysql",
+              host: "localhost",
+              user: "test",
+              password: "",
+              database: "test",
+            },
+          },
+        },
+      }));
+
+      const { connectDB } = require("../core/connection/DatabaseConnection") as {
+        connectDB: (name: string) => Promise<unknown>;
+      };
+      const connection = connectDB(connectionName);
+
+      if (isMissingDriver) {
+        await expect(connection).rejects.toThrow(
+          'Optional database driver "mysql2/promise" is not installed. Run: npm install mysql2'
+        );
+      } else {
+        await expect(connection).rejects.toBe(loadError);
+      }
+    }
+  );
+
+  test("connectDB supports the default-exported PostgreSQL client constructor", async () => {
+    const pgConnect = jest.fn().mockResolvedValue(undefined);
+    const PgClient = jest.fn(() => ({ connect: pgConnect }));
+    const connectionName = "pg_default_export";
+
+    jest.doMock("pg", () => ({
+      __esModule: true,
+      default: { Client: PgClient },
+    }));
+    jest.doMock("../config/database", () => ({
+      dbConfig: {
+        connections: {
+          [connectionName]: {
+            driver: "pg",
+            host: "localhost",
+            user: "test",
+            password: "",
+            database: "test",
+            port: 5432,
+          },
+        },
+      },
+    }));
+
+    const { connectDB } = require("../core/connection/DatabaseConnection") as {
+      connectDB: (name: string) => Promise<unknown>;
+    };
+
+    await connectDB(connectionName);
+    expect(PgClient).toHaveBeenCalledWith(
+      expect.objectContaining({ host: "localhost", port: 5432 })
+    );
+    expect(pgConnect).toHaveBeenCalledTimes(1);
+  });
+
+  test.each([
+    [
+      "ERR_MODULE_NOT_FOUND code",
+      Object.assign(new Error("module unavailable"), { code: "ERR_MODULE_NOT_FOUND" }),
+      true,
+    ],
+    [
+      "MODULE_NOT_FOUND code",
+      Object.assign(new Error("module unavailable"), { code: "MODULE_NOT_FOUND" }),
+      true,
+    ],
+    ["driver name in error message", new Error("better-sqlite3 unavailable"), true],
+    ["unrelated error", new Error("sqlite loader failed"), false],
+    ["non-Error value", "sqlite loader failed", false],
+  ] as Array<[string, unknown, boolean]>)(
+    "optional SQLite driver loading handles %s",
+    async (_caseName, loadError, isMissingDriver) => {
+      const connectionName = "sqlite_optional";
+      jest.doMock("better-sqlite3", () => {
+        throw loadError;
+      });
+      jest.doMock("../config/database", () => ({
+        dbConfig: {
+          connections: {
+            [connectionName]: {
+              driver: "sqlite",
+              sqlitePath: ":memory:",
+            },
+          },
+        },
+      }));
+
+      const { connectDB } = require("../core/connection/DatabaseConnection") as {
+        connectDB: (name: string) => Promise<unknown>;
+      };
+      const connection = connectDB(connectionName);
+
+      if (isMissingDriver) {
+        await expect(connection).rejects.toThrow(
+          'Optional database driver "better-sqlite3" is not installed. Run: npm install better-sqlite3'
+        );
+      } else {
+        await expect(connection).rejects.toBe(loadError);
+      }
+    }
+  );
+
   test("plan tracks the dedicated DatabaseConnection coverage + ASCII slice", () => {
     const planPath = path.resolve(
       process.cwd(),

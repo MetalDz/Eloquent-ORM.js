@@ -2,7 +2,7 @@
 
 Status: GENERATED SNAPSHOT
 
-Snapshot date: `2026-04-10`
+Snapshot date: `2026-11-29`
 
 ## Scope
 - package: `@alpha.consultings/eloquent-orm.js`
@@ -10,16 +10,16 @@ Snapshot date: `2026-04-10`
 - template roots scanned: `src/cli`, `src/cli/templates`
 
 ## Direct source migration surface
-- local relative import/require matches in `src` and `bin`: `1414`
+- local relative import/require matches in `src` and `bin`: `1419`
 - unique TypeScript files affected: `327`
-- runtime-qualified import/export local specifiers: `1043`
-- runtime-qualified dynamic local specifiers: `238`
-- local require() calls: `133`
+- runtime-qualified import/export local specifiers: `1042`
+- runtime-qualified dynamic local specifiers: `240`
+- local require() calls: `137`
 
 ## Direct source hotspot breakdown
-- `src/lab_test`: `231 files / 1064 matches`
+- `src/lab_test`: `231 files / 1068 matches`
 - `src/cli`: `50 files / 213 matches`
-- `src/core`: `42 files / 123 matches`
+- `src/core`: `42 files / 124 matches`
 - `other`: `3 files / 13 matches`
 - `bin`: `1 files / 1 matches`
 

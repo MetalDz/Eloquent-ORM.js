@@ -22,6 +22,7 @@ describe("testing command reference", () => {
       "test:coverage",
       "coverage:misses",
       "test:critical",
+      "test:critical:docker",
       "test:mysql-smoke",
       "test:coverage:docker",
       "test:pack-smoke",
@@ -44,6 +45,7 @@ describe("testing command reference", () => {
     }
 
     expect(packageJson.scripts?.["test:coverage:docker"]).toContain("build --no-cache coverage-debug");
+    expect(packageJson.scripts?.["test:critical:docker"]).toContain("build --no-cache coverage-debug");
     expect(packageJson.scripts?.["test:pack-smoke:docker"]).toContain("build --no-cache pack-smoke");
     expect(documented).toContain("fully fresh image with `--no-cache`");
   });

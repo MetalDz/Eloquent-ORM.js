@@ -146,6 +146,10 @@
 
 ## Unreleased
 
+### Security
+
+- Replaced the vulnerable SQLite runtime dependency path from `sqlite3@5.1.7` with `better-sqlite3`, removed `sqlite3` and `sqlite` from the package dependency contract, and verified `npm audit --omit=dev` reports zero production dependency vulnerabilities.
+
 ### Factory createMany concurrency hardening
 
 - `Factory.createMany(count, callback, concurrency > 1)` now rejects on the first worker or callback failure.

@@ -81,13 +81,13 @@ describe("package quick info sync", () => {
       fs.writeFileSync(
         path.join(tempDir, "CHANGELOG.md"),
         [
-          "## [2.4.6](https://example.test/compare/v2.4.5...v2.4.6) (2026-03-28)",
+          "# [2.4.6](https://example.test/compare/v2.4.5...v2.4.6) (2026-03-28)",
           "",
           "### Bug Fixes",
           "",
           "* fixture latest",
           "",
-          "## [2.4.5](https://example.test/compare/v2.4.4...v2.4.5) (2026-03-27)",
+          "# [2.4.5](https://example.test/compare/v2.4.4...v2.4.5) (2026-03-27)",
           "",
           "### Bug Fixes",
           "",

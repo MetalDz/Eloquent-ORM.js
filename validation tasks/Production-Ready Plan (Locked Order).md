@@ -8,6 +8,11 @@
 - CI link/status
 - changed files
 4. No release cut from feature branches. Release only from `master`.
+5. After any fix, feat, refactor, or documentation-impacting edit:
+- push coverage back to `100%`
+- run `npm run test:pack-smoke`
+- run `npm run test:pack-smoke:docker` manually before release work is considered done
+- then record and provide the correct commit command for the exact slice that changed
 
 ---
 
@@ -197,6 +202,9 @@ Status: `CURRENT`
 - [ ] Run semantic-release dry-run on `master`.
 - [ ] Tag and publish from `master`.
 - [ ] Verify install/run/migrate/seed reproducibility after publish.
+- [ ] Re-run `npm run test:coverage` and confirm global coverage remains `100/100/100/100`.
+- [ ] Re-run `npm run test:pack-smoke`.
+- [ ] Run `npm run test:pack-smoke:docker` manually on a machine with Docker daemon available.
 
 ### Step 6.4: Dependency security cleanup
   - [ ] Resolve current high-severity Dependabot alerts before release.

@@ -103,7 +103,7 @@ describe("Branch coverage 100% - phase 32 cache/query/morph/redactor edges", () 
     managerAny.opTimeoutMs = previousTimeoutMs;
   });
 
-  test("setupCache covers production env-value branches for host/port/cache_dir", () => {
+  test("setupCache covers production env-value branches for host/port/cache_dir", async () => {
     process.env.APP_ENV = "production";
 
     const chainSpy = jest
@@ -123,16 +123,16 @@ describe("Branch coverage 100% - phase 32 cache/query/morph/redactor edges", () 
 
     expect(managerUseSpy).not.toHaveBeenCalled();
     expect(chainSpy).toHaveBeenCalledTimes(2);
+    const defaultChain = chainSpy.mock.calls[0][0];
+    expect((defaultChain[0] as any).servers).toBe("127.0.0.1:11211");
+
     const chain = chainSpy.mock.calls[1][0];
     expect(chain[0]).toBeInstanceOf(MemcachedCacheDriver);
     expect(chain[1]).toBeInstanceOf(FileCacheDriver);
     expect((chain[1] as any).dir).toBe(".cache-phase32");
     expect(chain[2]).toBeInstanceOf(MemoryCacheDriver);
-    (chain[0] as { close?: () => Promise<void> | void }).close?.();
-
-    const memcachedCtor = Memcached as unknown as jest.Mock;
-    expect(memcachedCtor.mock.calls.some((call) => call[0] === "127.0.0.1:11211")).toBe(true);
-    expect(memcachedCtor.mock.calls.some((call) => call[0] === "cache.internal:22122")).toBe(true);
+    expect((chain[0] as any).servers).toBe("cache.internal:22122");
+    expect(Memcached).not.toHaveBeenCalled();
   });
 
   test("QueryCacheMixin covers cache() default arg, Date key normalization, and default group path", async () => {

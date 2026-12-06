@@ -24,6 +24,13 @@ describe("Package docs and examples rename", () => {
     );
 
     expect(readme).toContain(`npm install ${packageName}`);
+    expect(readme).toContain("Database and cache drivers are optional peer dependencies.");
+    expect(readme).toContain("npm install mysql2");
+    expect(readme).toContain("npm install pg");
+    expect(readme).toContain("npm install mongodb");
+    expect(readme).toContain("npm install better-sqlite3");
+    expect(readme).toContain("npm install memcached");
+    expect(readme).toContain("multiple named connections in the same app");
     expect(readme).toContain(`import { registerModels } from "${packageName}";`);
     expect(installDoc).toContain(`npm install ${packageName}`);
     expect(installDoc).toContain(

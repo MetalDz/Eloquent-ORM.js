@@ -34,6 +34,13 @@ describe("documentation usage gaps smoke coverage", () => {
     expect(intro).toContain("TypeScript Eloquent ORM");
     expect(intro).toContain(`Version: \`${packageVersion}\``);
     expect(installation).toContain(`npm install ${packageName} express`);
+    expect(installation).toContain("Database and cache drivers are optional peer dependencies.");
+    expect(installation).toContain("| MySQL | `mysql2` | `npm install mysql2` |");
+    expect(installation).toContain("| PostgreSQL | `pg` | `npm install pg` |");
+    expect(installation).toContain("| MongoDB | `mongodb` | `npm install mongodb` |");
+    expect(installation).toContain("| SQLite | `better-sqlite3` | `npm install better-sqlite3` |");
+    expect(installation).toContain("| Memcached cache | `memcached` | `npm install memcached` |");
+    expect(installation).toContain("multiple named connections in one app");
     expect(installation).toContain("`dotenv` and `@faker-js/faker` stay in the package runtime dependencies");
     expect(installation).toContain("npm install dotenv @faker-js/faker");
     expect(installation).toContain("## ESM and NodeNext imports");
@@ -225,6 +232,11 @@ describe("documentation usage gaps smoke coverage", () => {
       path.resolve(rootDir, "docs/runtime/transactions.mdx"),
       "utf8",
     );
+    const runtimeTransactionsSource = fs.readFileSync(
+      path.resolve(rootDir, "src/documentation/runtime-transactions.md"),
+      "utf8",
+    );
+    const readme = fs.readFileSync(path.resolve(rootDir, "README.md"), "utf8");
     const runtimeCache = fs.readFileSync(
       path.resolve(rootDir, "docs/runtime/cache.mdx"),
       "utf8",
@@ -355,6 +367,24 @@ describe("documentation usage gaps smoke coverage", () => {
     expect(runtimeTransactions).toContain('mongo: { maxCommitTimeMS: 5000 }');
     expect(runtimeTransactions).toContain("model.withTransaction");
     expect(runtimeTransactions).toContain("multi-document transactions still require a transaction-capable Mongo deployment");
+    expect(runtimeTransactions).toContain("If the callback resolves, the helper commits and returns its result.");
+    expect(runtimeTransactions).toContain("If the callback throws or rejects, the helper rolls back and rethrows the error.");
+    expect(runtimeTransactions).toContain("The context is not applied globally");
+    expect(runtimeTransactions).toContain("Do not use raw SQL or unbound model calls for these application flows.");
+    expect(runtimeTransactions).toContain("Appointment.useTransaction(tx)");
+    expect(runtimeTransactions).toContain(".forUpdate()");
+    expect(runtimeTransactions).toContain(".skipLocked()");
+    expect(runtimeTransactions).toContain("Wallet.useTransaction(tx)");
+    expect(readme).toContain("do not use raw SQL or unbound model calls");
+
+    for (const transactionDoc of [
+      runtimeTransactions,
+      runtimeTransactionsSource,
+      readme,
+    ]) {
+      expect(transactionDoc).toContain("Appointment.useTransaction(tx)");
+      expect(transactionDoc).not.toMatch(/\btx\.(?:execute|query|queryOne|collection)\s*\(/);
+    }
     expect(runtimeCache).toContain("MEMCACHED_HOST=127.0.0.1");
     expect(runtimeCache).toContain("const created = await User.create(data);");
     expect(testIndex).toContain("Jest unit and logic tests");

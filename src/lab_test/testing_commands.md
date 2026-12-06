@@ -14,6 +14,7 @@ npm run coverage:misses
 
 ```bash
 npm run test:critical
+npm run test:critical:docker
 npm run test:mysql-smoke
 npm run test:coverage:docker
 npm run test:pack-smoke

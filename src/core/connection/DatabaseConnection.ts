@@ -1,12 +1,33 @@
-import { Pool } from "mysql2/promise";
-import { Client as PgClient } from "pg";
-import { MongoClient, Db } from "mongodb";
+import type { Pool } from "mysql2/promise";
+import type { Client as PgClient } from "pg";
+import type { MongoClient, Db } from "mongodb";
 import dns from "dns";
 import { dbConfig } from "../../config/database.js";
-import {
-  BetterSqliteConnection,
-  SQLiteConnectionLike,
-} from "./BetterSqliteConnection.js";
+import type { SQLiteConnectionLike } from "./BetterSqliteConnection.js";
+
+/* ----------------------------------------------------------
+ * 0. Lazy Driver Loaders (CJS + ESM Safe)
+ * ---------------------------------------------------------- */
+async function loadOptionalDriver<T>(
+  packageName: string,
+  installHint: string
+): Promise<T> {
+  try {
+    return (await import(packageName)) as T;
+  } catch (error) {
+    const code = (error as { code?: string })?.code;
+    if (
+      code === "ERR_MODULE_NOT_FOUND" ||
+      code === "MODULE_NOT_FOUND" ||
+      (error instanceof Error && error.message.includes(packageName))
+    ) {
+      throw new Error(
+        `Optional database driver "${packageName}" is not installed. Run: npm install ${installHint}`
+      );
+    }
+    throw error;
+  }
+}
 
 /* ----------------------------------------------------------
  * 1. Type Declarations for Configurations
@@ -125,7 +146,10 @@ export async function connectDB(name: ConnectionName): Promise<ConnectionInstanc
   switch (config.driver) {
     /* ---------- MySQL ---------- */
     case "mysql": {
-      const mysql = require("mysql2/promise");
+      const mysql = await loadOptionalDriver<typeof import("mysql2/promise")>(
+        "mysql2/promise",
+        "mysql2"
+      );
       return mysql.createPool({
         host: config.host,
         user: config.user,
@@ -140,7 +164,9 @@ export async function connectDB(name: ConnectionName): Promise<ConnectionInstanc
 
     /* ---------- PostgreSQL ---------- */
     case "pg": {
-      const client = new PgClient({
+      const pg = await loadOptionalDriver<typeof import("pg")>("pg", "pg");
+      const ClientCtor = pg.Client ?? (pg as unknown as { default: typeof import("pg") }).default.Client;
+      const client = new ClientCtor({
         host: config.host,
         user: config.user,
         password: config.password,
@@ -153,13 +179,34 @@ export async function connectDB(name: ConnectionName): Promise<ConnectionInstanc
 
     /* ---------- SQLite ---------- */
     case "sqlite": {
-      return new BetterSqliteConnection(config.sqlitePath);
+      try {
+        const { BetterSqliteConnection } = await import(
+          "./BetterSqliteConnection.js"
+        );
+        return new BetterSqliteConnection(config.sqlitePath);
+      } catch (error) {
+        const code = (error as { code?: string })?.code;
+        if (
+          code === "ERR_MODULE_NOT_FOUND" ||
+          code === "MODULE_NOT_FOUND" ||
+          (error instanceof Error && error.message.includes("better-sqlite3"))
+        ) {
+          throw new Error(
+            `Optional database driver "better-sqlite3" is not installed. Run: npm install better-sqlite3`
+          );
+        }
+        throw error;
+      }
     }
 
     /* ---------- MongoDB ---------- */
     case "mongo": {
       applyMongoDnsServers(config.uri, config.dnsServers);
-      const client = new MongoClient(config.uri);
+      const mongodb = await loadOptionalDriver<typeof import("mongodb")>(
+        "mongodb",
+        "mongodb"
+      );
+      const client = new mongodb.MongoClient(config.uri);
       try {
         await client.connect();
         const db = client.db(config.database);

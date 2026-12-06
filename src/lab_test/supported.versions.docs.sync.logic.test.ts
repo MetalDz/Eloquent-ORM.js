@@ -7,7 +7,12 @@ describe("supported versions docs sync", () => {
   const syncScriptPath = path.resolve(rootDir, "scripts/sync-supported-versions.cjs");
   const repoPackageJson = JSON.parse(
     fs.readFileSync(path.resolve(rootDir, "package.json"), "utf8"),
-  ) as { name?: string; version?: string };
+  ) as {
+    name?: string;
+    version?: string;
+    engines: { node: string };
+    peerDependencies: Record<string, string>;
+  };
   const packageName = repoPackageJson.name ?? "@alpha.consultings/eloquent-orm.js";
   const packageVersion = repoPackageJson.version ?? "1.0.0";
 
@@ -18,14 +23,16 @@ describe("supported versions docs sync", () => {
 
     const matrix = buildSupportMatrix(rootDir);
 
-    expect(matrix.node).toBe("^20 || ^22 || ^24");
+    expect(matrix.node).toBe(repoPackageJson.engines.node);
     expect(matrix.mysql).toBe("8.0");
     expect(matrix.postgres).toBe("16");
     expect(matrix.mongo).toBe("7");
-    expect(matrix.typescript).toBe("^5.9.3");
-    expect(matrix.sqlite).toContain("better-sqlite3 12.2.0");
+    expect(matrix.typescript).toBe(repoPackageJson.peerDependencies.typescript);
+    expect(matrix.sqlite).toContain(
+      `better-sqlite3 ${repoPackageJson.peerDependencies["better-sqlite3"]}`
+    );
     expect(matrix.memcached).toContain("1.6+");
-    expect(matrix.memcached).toContain("^2.2.2");
+    expect(matrix.memcached).toContain(repoPackageJson.peerDependencies.memcached);
   });
 
   test("sync helper rewrites prerequisite markers in docs files", () => {
@@ -52,6 +59,11 @@ describe("supported versions docs sync", () => {
             version: packageVersion,
             engines: { node: "22.x" },
             docsSupportMatrix: { memcachedServer: "1.6.22" },
+            peerDependencies: {
+              "better-sqlite3": ">=12.2.0",
+              memcached: ">=2.2.2",
+              typescript: ">=5.9.3",
+            },
             dependencies: {
               "better-sqlite3": "13.0.0",
               memcached: "^3.0.0",
@@ -116,9 +128,9 @@ describe("supported versions docs sync", () => {
       expect(updatedReadme).toContain("| MySQL | `8.4` |");
       expect(updatedReadme).toContain("| PostgreSQL | `17` |");
       expect(updatedReadme).toContain("| MongoDB | `8` |");
-      expect(updatedReadme).toContain("| TypeScript | `^6.0.0` |");
-      expect(updatedReadme).toContain("better-sqlite3 13.0.0");
-      expect(updatedReadme).toContain("1.6.22 server, client package ^3.0.0");
+      expect(updatedReadme).toContain("| TypeScript | `>=5.9.3` |");
+      expect(updatedReadme).toContain("better-sqlite3 >=12.2.0");
+      expect(updatedReadme).toContain("1.6.22 server, client package >=2.2.2");
       const updatedInstallation = fs.readFileSync(
         path.join(tempDir, "docs", "getting-started", "installation.mdx"),
         "utf8",

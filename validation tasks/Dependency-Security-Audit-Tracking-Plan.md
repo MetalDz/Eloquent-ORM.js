@@ -1,6 +1,6 @@
 # Dependency Security Audit Tracking Plan
 
-Last updated: 2026-04-11
+Last updated: 2026-11-29
 
 ## Goal
 - Track and close the production dependency audit failure reported by:
@@ -98,7 +98,18 @@ Last updated: 2026-04-11
   - `package.json`
   - removed `sqlite3`
   - removed `sqlite`
-  - added `better-sqlite3`
+  - added `better-sqlite3` as a development dependency and optional peer dependency
+
+## 2026-11-29 Optional Driver Loading Update
+- Database drivers are published as optional peer dependencies so consumers only need to install the driver they use.
+- Development dependencies retain all supported drivers for repository tests and local development.
+- `DatabaseConnection.ts` dynamically loads the selected SQL, MongoDB, or SQLite driver when a connection is requested.
+- `MemcachedCacheDriver` delays loading and constructing its optional client until the first cache operation.
+- The package root and cache setup can therefore load without installing unused database or cache drivers.
+- The support-matrix generator now reads consumer-facing versions from `peerDependencies` before falling back to other dependency sections.
+- Coverage verification:
+  - `npm.cmd run test:coverage:docker`
+  - result: `PASS` (313 suites passed, 10 skipped; 100% statements, branches, functions, and lines)
 
 ## Closure Evidence
 - Production-only audit result:
@@ -147,6 +158,11 @@ Last updated: 2026-04-11
 ## Future Update / Upgrade Rule
 - Keep the production release gate focused on:
   - `npm audit --omit=dev --audit-level=high`
+- After any fix, feat, or edit in this repo:
+  - push coverage back to `100%`
+  - run `npm run test:pack-smoke`
+  - run `npm run test:pack-smoke:docker` manually before release handoff when Docker is available
+  - provide the exact commit command for the validated slice
 - Track development-only lockfile alerts separately from production release blockers.
 - When GitHub flags development alerts again:
   1. identify the owning top-level package with `npm ls ... --all`

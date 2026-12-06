@@ -1,6 +1,6 @@
 # Latest Release Summary / v1.3.0
 
-Last updated: 2026-04-04
+Last updated: 2026-12-06
 
 ## Goal
 - Give consumers one stable official-docs URL for the latest release headline and the exact current package changes.
@@ -10,13 +10,21 @@ Last updated: 2026-04-04
 
 ## What's New
 <!-- latest-package-headline:start -->
-- Fix release. PostgreSQL boolean defaults, dependency-safe create ordering, and CLI version reporting are now aligned with the package contract.
+- Transaction-scoped ORM helpers and SQL lock support are available in the latest release.
 <!-- latest-package-headline:end -->
 
 ## Exact Changes
 <!-- latest-package-update:start -->
-- Keep the relational DDL and safe-diff model contract from `1.1.0`, emit PostgreSQL boolean defaults as `TRUE` / `FALSE` instead of `0` / `1`, order brand-new create migrations by dependencies declared in both `static schema` and `static database.foreignKeys`, resolve the shipped CLI banner version from `package.json` instead of the stale `v1.0` literal, and lock the CLI SemVer rule in the published versioning policy while preserving the clean NodeNext source-tree, CommonJS `dist/*` build, and `100%` coverage baseline.
+- Added transaction-scoped ORM helpers and SQL lock support, building on the native transaction and locking support introduced in `1.2.0`.
 <!-- latest-package-update:end -->
+
+## Package Dependency Security Audit - 2026-12-06
+
+- `npm audit --omit=dev` reports `0` vulnerabilities in the package's production dependency tree across all severities.
+- Remediated the previous production audit blocker by replacing the `sqlite3@5.1.7` runtime integration with `better-sqlite3`.
+- Removed `sqlite3` and `sqlite` from the package dependency contract and added a compatibility adapter for SQLite connections.
+- Re-ran the production audit after the change; the result is `0` vulnerabilities.
+- See the [security policy](https://github.com/MetalDz/Eloquent-ORM.js/blob/ai_master/SECURITY.md) for the package-only audit status and remediation.
 
 ## References
 - [Release history](./release-history.md)

@@ -42,6 +42,10 @@ describe("dependency audit tracking gates", () => {
       "added `better-sqlite3`",
       "found 0 vulnerabilities",
       "src/lab_test/sqlite.driver.replacement.logic.test.ts",
+      "push coverage back to `100%`",
+      "run `npm run test:pack-smoke`",
+      "run `npm run test:pack-smoke:docker` manually before release handoff when Docker is available",
+      "provide the exact commit command for the validated slice",
     ];
 
     for (const snippet of requiredSnippets) {
@@ -79,20 +83,44 @@ describe("dependency audit tracking gates", () => {
     );
   });
 
+  test("locked production plan keeps the coverage and pack-smoke completion rule", () => {
+    const productionPlan = fs.readFileSync(
+      path.resolve(rootDir, "validation tasks/Production-Ready Plan (Locked Order).md"),
+      "utf8"
+    );
+
+    expect(productionPlan).toContain("push coverage back to `100%`");
+    expect(productionPlan).toContain("run `npm run test:pack-smoke`");
+    expect(productionPlan).toContain(
+      "run `npm run test:pack-smoke:docker` manually before release work is considered done"
+    );
+    expect(productionPlan).toContain(
+      "provide the correct commit command for the exact slice that changed"
+    );
+    expect(productionPlan).toContain(
+      "Re-run `npm run test:coverage` and confirm global coverage remains `100/100/100/100`."
+    );
+  });
+
   test("runtime and package contract point at the replacement driver", () => {
     const runtimeConnection = fs.readFileSync(
       path.resolve(rootDir, "src/core/connection/DatabaseConnection.ts"),
       "utf8"
     );
-    const packageJson = fs.readFileSync(
-      path.resolve(rootDir, "package.json"),
-      "utf8"
-    );
+    const packageJson = JSON.parse(
+      fs.readFileSync(path.resolve(rootDir, "package.json"), "utf8")
+    ) as {
+      peerDependencies?: Record<string, string>;
+      peerDependenciesMeta?: Record<string, { optional?: boolean }>;
+      devDependencies?: Record<string, string>;
+    };
 
     expect(runtimeConnection).toContain("BetterSqliteConnection");
     expect(runtimeConnection).not.toContain('import * as sqlite3 from "sqlite3";');
     expect(runtimeConnection).not.toContain("driver: sqlite3.Database");
-    expect(packageJson).toContain('"better-sqlite3": "12.2.0"');
-    expect(packageJson).not.toContain('"sqlite3"');
+    expect(packageJson.peerDependencies?.["better-sqlite3"]).toBe(">=12.2.0");
+    expect(packageJson.peerDependenciesMeta?.["better-sqlite3"]?.optional).toBe(true);
+    expect(packageJson.devDependencies?.["better-sqlite3"]).toBe(">=12.2.0");
+    expect(JSON.stringify(packageJson)).not.toContain('"sqlite3"');
   });
 });

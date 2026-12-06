@@ -1,11 +1,11 @@
 import fs from "fs/promises";
 import os from "os";
 import path from "path";
+import { afterEach, beforeEach, describe, expect, jest, test } from "@jest/globals";
 import { CacheFallbackManager } from "../core/cache/CacheFallbackManager.js";
 import { CacheManager } from "../core/cache/CacheManager.js";
 import { FileCacheDriver } from "../core/cache/drivers/FileCacheDriver.js";
 import { MemoryCacheDriver } from "../core/cache/drivers/MemoryCacheDriver.js";
-import { MemcachedCacheDriver } from "../core/cache/drivers/MemcachedCacheDriver.js";
 import { setupCache } from "../core/cache/setupCache.js";
 import { HooksMixin } from "../core/orm/mixins/HooksMixin.js";
 import { MorphRegistry } from "../core/orm/mixins/MorphRegistry.js";
@@ -87,22 +87,43 @@ describe("Branch coverage 100% - phase 5 cache/config/hooks closures", () => {
   });
 
   test("MemcachedCacheDriver covers undefined/null get values and default ctor arguments", async () => {
-    const driver = new MemcachedCacheDriver();
-    const client = (driver as unknown as { client: any }).client as {
-      get: (key: string, cb: (err: unknown, data?: unknown) => void) => void;
-      end: () => void;
+    jest.resetModules();
+    const client = {
+      get: jest.fn(
+        (_key: string, callback: (err: unknown, data?: unknown) => void) =>
+          callback(null, undefined)
+      ),
+      set: jest.fn(
+        (_key: string, _value: string, _ttl: number, callback: (err?: unknown) => void) =>
+          callback()
+      ),
+      del: jest.fn((_key: string, callback: () => void) => callback()),
+      flush: jest.fn((callback: (err?: unknown) => void) => callback()),
+      end: jest.fn(),
     };
+    const MemcachedCtor = jest.fn((_servers: string | string[]) => client);
+    jest.doMock("memcached", () =>
+      Object.assign(MemcachedCtor, { __esModule: true })
+    );
 
-    const getSpy = jest.spyOn(client, "get");
-    getSpy.mockImplementationOnce((_key, cb) => cb(null, undefined));
-    await expect(driver.get("undef")).resolves.toBeNull();
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const { MemcachedCacheDriver: LazyMemcachedCacheDriver } = require(
+      "../core/cache/drivers/MemcachedCacheDriver"
+    ) as typeof import("../core/cache/drivers/MemcachedCacheDriver.js");
+    const driver = new LazyMemcachedCacheDriver();
+    expect(MemcachedCtor).not.toHaveBeenCalled();
 
-    getSpy.mockImplementationOnce((_key, cb) => cb(null, null));
-    await expect(driver.get("null")).resolves.toBeNull();
+    client.get.mockImplementationOnce((_key, callback) => callback(null, undefined));
+    client.get.mockImplementationOnce((_key, callback) => callback(null, null));
+    const reads = [driver.get("undef"), driver.get("null")];
+    await expect(Promise.all(reads)).resolves.toEqual([null, null]);
 
-    const endSpy = jest.spyOn(client, "end");
+    expect(MemcachedCtor).toHaveBeenCalledTimes(1);
+    expect(MemcachedCtor).toHaveBeenCalledWith("127.0.0.1:11211");
     await expect(driver.close()).resolves.toBeUndefined();
-    expect(endSpy).toHaveBeenCalledTimes(1);
+    expect(client.end).toHaveBeenCalledTimes(1);
+    jest.dontMock("memcached");
+    jest.resetModules();
   });
 
   test("database config covers env override and fallback defaults on module load", () => {

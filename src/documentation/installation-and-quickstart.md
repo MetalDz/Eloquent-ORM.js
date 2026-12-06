@@ -12,6 +12,20 @@ npm install -D typescript ts-node @types/express @types/node
 
 This package is a TypeScript Eloquent ORM. If your app serves HTTP routes, install Express.js up front because the runtime examples and generated controllers are Express-oriented.
 
+### Choose database and cache drivers
+
+Database and cache drivers are optional peer dependencies. Install only the adapters used by your application:
+
+| Backend | Optional driver package | Install |
+| --- | --- | --- |
+| MySQL | `mysql2` | `npm install mysql2` |
+| PostgreSQL | `pg` | `npm install pg` |
+| MongoDB | `mongodb` | `npm install mongodb` |
+| SQLite | `better-sqlite3` | `npm install better-sqlite3` |
+| Memcached cache | `memcached` | `npm install memcached` |
+
+You can install more than one driver to use multiple named connections in one app. The ORM loads a driver when its connection is selected. See the [multi-connection strategy](./multi-connection-strategy.md) for connection selection details.
+
 `dotenv` and `@faker-js/faker` remain runtime dependencies of the published package:
 
 - `dotenv` is used by the default database config bootstrap.
@@ -50,13 +64,13 @@ The following versions are the current supported and CI-tested prerequisites.
 
 | Component | Supported / tested version |
 | --- | --- |
-| Node.js | `^20 || ^22 || ^24` |
-| TypeScript | `^5.9.3` |
+| Node.js | `^20 || ^22 || ^24 || >=26` |
+| TypeScript | `>=5.9.3` |
 | MySQL | `8.0` |
 | PostgreSQL | `16` |
 | MongoDB | `7` |
-| SQLite | `SQLite 3.x via better-sqlite3 12.2.0` |
-| Memcached | `1.6+ server, client package ^2.2.2` |
+| SQLite | `SQLite 3.x via better-sqlite3 >=12.2.0` |
+| Memcached | `1.6+ server, client package >=2.2.2` |
 <!-- supported-prerequisites:end -->
 
 ## Full `.env` Setup

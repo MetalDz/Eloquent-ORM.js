@@ -14,23 +14,31 @@ npm run docs:sync-package-metadata
 
 <!-- release-lineup:start -->
 Latest Release:
-- `v1.1.4 latest`
+- `v1.3.0 latest`
 
 Old Release:
-- `v1.1.3`
+- `v1.2.0`
 <!-- release-lineup:end -->
 
 ## Latest Release Headline
 
 <!-- latest-package-headline:start -->
-- Fix release. PostgreSQL boolean defaults, dependency-safe create ordering, and CLI version reporting are now aligned with the package contract.
+- Transaction-scoped ORM helpers and SQL lock support are available in the latest release.
 <!-- latest-package-headline:end -->
 
 ## Latest Release Summary
 
 <!-- latest-package-update:start -->
-- Keep the relational DDL and safe-diff model contract from `1.1.0`, emit PostgreSQL boolean defaults as `TRUE` / `FALSE` instead of `0` / `1`, order brand-new create migrations by dependencies declared in both `static schema` and `static database.foreignKeys`, resolve the shipped CLI banner version from `package.json` instead of the stale `v1.0` literal, and lock the CLI SemVer rule in the published versioning policy while preserving the clean NodeNext source-tree, CommonJS `dist/*` build, and `100%` coverage baseline.
+- Added transaction-scoped ORM helpers and SQL lock support, building on the native transaction and locking support introduced in `1.2.0`.
 <!-- latest-package-update:end -->
+
+## Package Dependency Security Audit - 2026-12-06
+
+- `npm audit --omit=dev` reports `0` vulnerabilities in the package's production dependency tree across all severities.
+- Remediated the previous production audit blocker by replacing the `sqlite3@5.1.7` runtime integration with `better-sqlite3`.
+- Removed `sqlite3` and `sqlite` from the package dependency contract and added a compatibility adapter for SQLite connections.
+- Re-ran the production audit after the change; the result is `0` vulnerabilities.
+- See [SECURITY.md](./SECURITY.md) for the package-only audit status and remediation.
 
 ## Synced Quick Info
 
@@ -38,10 +46,10 @@ Old Release:
 Quick info:
 - Package: `@alpha.consultings/eloquent-orm.js`
 - Version: `v1.3.0`
-- Latest release: `v1.1.4 latest`
-- What's new: [Fix release. PostgreSQL boolean defaults, dependency-safe create ordering, and CLI version reporting are now aligned with the package contract.](https://alphaconsultings.mintlify.app/release/latest-release-summary)
-- Old release: `v1.1.3`
-- Latest update: Keep the relational DDL and safe-diff model contract from `1.1.0`, emit PostgreSQL boolean defaults as `TRUE` / `FALSE` instead of `0` / `1`, order brand-new create migrations by dependencies declared in both `static schema` and `static database.foreignKeys`, resolve the shipped CLI banner version from `package.json` instead of the stale `v1.0` literal, and lock the CLI SemVer rule in the published versioning policy while preserving the clean NodeNext source-tree, CommonJS `dist/*` build, and `100%` coverage baseline.
+- Latest release: `v1.3.0 latest`
+- What's new: [Transaction-scoped ORM helpers and SQL lock support are available in the latest release.](https://alphaconsultings.mintlify.app/release/latest-release-summary)
+- Old release: `v1.2.0`
+- Latest update: Added transaction-scoped ORM helpers and SQL lock support, building on the native transaction and locking support introduced in `1.2.0`.
 - Official docs: https://alphaconsultings.mintlify.app
 - Quick start: https://alphaconsultings.mintlify.app/getting-started/quick-start
 - Release history: https://alphaconsultings.mintlify.app/release/history

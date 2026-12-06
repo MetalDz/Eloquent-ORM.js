@@ -32,6 +32,7 @@ describe("semantic-release version sync automation", () => {
     expect(gitPlugin?.[1].assets).toEqual(
       expect.arrayContaining([
         "README.md",
+        "SECURITY.md",
         "PACKAGE-UPDATE-SUMMARY.md",
         "package.json",
         "docs/**/*.mdx",
@@ -71,6 +72,11 @@ describe("semantic-release version sync automation", () => {
           null,
           2,
         ),
+        "utf8",
+      );
+      fs.writeFileSync(
+        path.join(tempDir, "SECURITY.md"),
+        `# Security Policy\n\nCurrent package version: \`${previousVersion}\`\n`,
         "utf8",
       );
       fs.writeFileSync(
@@ -242,6 +248,7 @@ describe("semantic-release version sync automation", () => {
       expect(changedFiles).toEqual(
         expect.arrayContaining([
           path.join(tempDir, "package.json"),
+          path.join(tempDir, "SECURITY.md"),
           path.join(tempDir, "docs", "index.mdx"),
           path.join(tempDir, "src", "documentation", "package-docs-index.md"),
         ]),
@@ -251,6 +258,13 @@ describe("semantic-release version sync automation", () => {
         fs.readFileSync(path.join(tempDir, "package.json"), "utf8"),
       ) as { version: string };
       expect(updatedPackageJson.version).toBe(releaseVersion);
+      const updatedSecurityPolicy = fs.readFileSync(
+        path.join(tempDir, "SECURITY.md"),
+        "utf8",
+      );
+      expect(updatedSecurityPolicy).toContain(
+        `Current package version: \`${releaseVersion}\``,
+      );
 
       const updatedDocs = fs.readFileSync(path.join(tempDir, "docs", "index.mdx"), "utf8");
       const updatedSourceDocs = fs.readFileSync(

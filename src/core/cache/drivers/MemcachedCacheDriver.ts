@@ -1,9 +1,10 @@
 // src/core/cache/drivers/MemcachedCacheDriver.ts
 import { CacheDriver } from "../CacheDriver.js";
-import Memcached from "memcached";
+import type Memcached from "memcached";
 
 export class MemcachedCacheDriver extends CacheDriver {
-  private client: Memcached;
+  private client: Memcached | null = null;
+  private clientPromise: Promise<Memcached> | null = null;
   private defaultTtl: number;
 
   /**
@@ -11,13 +12,31 @@ export class MemcachedCacheDriver extends CacheDriver {
    */
   constructor(servers: string | string[] = "127.0.0.1:11211", defaultTtl = 60) {
     super();
-    this.client = new Memcached(servers);
     this.defaultTtl = defaultTtl;
+    this.servers = servers;
+  }
+
+  private readonly servers: string | string[];
+
+  private async getClient(): Promise<Memcached> {
+    if (this.client) return this.client;
+    if (!this.clientPromise) {
+      this.clientPromise = import("memcached").then((loaded) => {
+        const MemcachedConstructor = (
+          (loaded as unknown as { default?: new (servers: string | string[]) => Memcached }).default ??
+          (loaded as unknown as new (servers: string | string[]) => Memcached)
+        );
+        this.client = new MemcachedConstructor(this.servers);
+        return this.client;
+      });
+    }
+    return this.clientPromise;
   }
 
   async get<T = any>(key: string): Promise<T | null> {
+    const client = await this.getClient();
     return new Promise((resolve) => {
-      this.client.get(key, (err, data) => {
+      client.get(key, (err, data) => {
         if (err || typeof data === "undefined" || data === null) return resolve(null);
         try {
           resolve(JSON.parse(data) as T);
@@ -30,9 +49,10 @@ export class MemcachedCacheDriver extends CacheDriver {
   }
 
   async set<T = any>(key: string, value: T, ttl = this.defaultTtl): Promise<void> {
+    const client = await this.getClient();
     return new Promise((resolve, reject) => {
       const payload = JSON.stringify(value);
-      this.client.set(key, payload, ttl, (err) => {
+      client.set(key, payload, ttl, (err) => {
         if (err) return reject(err);
         resolve();
       });
@@ -40,19 +60,22 @@ export class MemcachedCacheDriver extends CacheDriver {
   }
 
   async delete(key: string): Promise<void> {
+    const client = await this.getClient();
     return new Promise((resolve) => {
-      this.client.del(key, () => resolve());
+      client.del(key, () => resolve());
     });
   }
 
   async clear(): Promise<void> {
+    const client = await this.getClient();
     // Memcached has 'flush' command
     return new Promise((resolve, reject) => {
-      this.client.flush((err) => (err ? reject(err) : resolve()));
+      client.flush((err) => (err ? reject(err) : resolve()));
     });
   }
 
   async close(): Promise<void> {
-    this.client.end();
+    const client = await this.getClient();
+    client.end();
   }
 }

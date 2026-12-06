@@ -8,6 +8,9 @@ describe("Package surface hardening", () => {
     const pkg = JSON.parse(fs.readFileSync(packageJsonPath, "utf8")) as {
       bin?: Record<string, string>;
       dependencies?: Record<string, string>;
+      peerDependencies?: Record<string, string>;
+      peerDependenciesMeta?: Record<string, { optional?: boolean }>;
+      devDependencies?: Record<string, string>;
       types?: string;
       exports?: Record<string, unknown>;
       files?: string[];
@@ -43,7 +46,12 @@ describe("Package surface hardening", () => {
     );
     expect(pkg.dependencies?.eloquentjs).toBeUndefined();
     expect(pkg.dependencies?.["ts-node"]).toBeDefined();
-    expect(pkg.dependencies?.typescript).toBeDefined();
+    expect(pkg.peerDependencies?.typescript).toBeDefined();
+    expect(pkg.devDependencies?.typescript).toBe(pkg.peerDependencies?.typescript);
+    for (const driver of ["better-sqlite3", "memcached", "mongodb", "mysql2", "pg"]) {
+      expect(pkg.peerDependencies?.[driver]).toBeDefined();
+      expect(pkg.peerDependenciesMeta?.[driver]?.optional).toBe(true);
+    }
     expect(pkg.files).not.toEqual(expect.arrayContaining(["src/app/**/*", "src/test/**/*", "src/lab_test/**/*"]));
   });
 

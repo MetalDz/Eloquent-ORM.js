@@ -23,6 +23,7 @@
         "assets": [
           "CHANGELOG.md",
           "README.md",
+          "SECURITY.md",
           "PACKAGE-UPDATE-SUMMARY.md",
           "package.json",
           "package-lock.json",

@@ -147,7 +147,7 @@ function normalizeDocsUrl(homepage) {
 function extractPublishedReleaseVersions(changelogContent) {
   return Array.from(
     changelogContent.matchAll(
-      /^##\s+\[(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)\]\([^)]+\)\s+\([^)]+\)|^#\s+(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)\s+\([^)]+\)/gm,
+      /^#{1,2}\s+(?:\[(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)\]\([^)]+\)|(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?))\s+\([^)]+\)/gm,
     ),
   )
     .map((match) => match[1] || match[2])
@@ -382,6 +382,11 @@ function syncVersionFiles({ cwd, version }) {
     path.join(cwd, "docs"),
     path.join(cwd, "src", "documentation"),
   ];
+
+  const securityPolicyPath = path.join(cwd, "SECURITY.md");
+  if (fs.existsSync(securityPolicyPath) && updateVersionMarkers(securityPolicyPath, version)) {
+    changedFiles.push(securityPolicyPath);
+  }
 
   for (const docRoot of docRoots) {
     for (const filePath of walkFiles(docRoot, new Set([".md", ".mdx"]))) {
