@@ -22,6 +22,13 @@ describe("semantic-release version sync automation", () => {
     };
 
     expect(releaseConfig.plugins).toContain("./scripts/semantic-release-sync-doc-versions.cjs");
+    const pluginNames = releaseConfig.plugins.map((plugin) =>
+      typeof plugin === "string" ? plugin : plugin[0],
+    );
+    const changelogPluginIndex = pluginNames.indexOf("@semantic-release/changelog");
+    const docsSyncPluginIndex = pluginNames.indexOf(
+      "./scripts/semantic-release-sync-doc-versions.cjs",
+    );
 
     const gitPlugin = releaseConfig.plugins.find(
       (plugin): plugin is [string, { assets?: string[] }] =>
@@ -29,6 +36,11 @@ describe("semantic-release version sync automation", () => {
     );
 
     expect(gitPlugin).toBeDefined();
+    expect(changelogPluginIndex).toBeGreaterThanOrEqual(0);
+    expect(changelogPluginIndex).toBeLessThan(docsSyncPluginIndex);
+    expect(docsSyncPluginIndex).toBeLessThan(
+      pluginNames.indexOf("@semantic-release/git"),
+    );
     expect(gitPlugin?.[1].assets).toEqual(
       expect.arrayContaining([
         "README.md",
@@ -39,6 +51,42 @@ describe("semantic-release version sync automation", () => {
         "src/documentation/**/*.md",
       ]),
     );
+  });
+
+  test("fails rather than leaving a stale summary when CHANGELOG lacks the release version", () => {
+    const { syncLatestReleaseSummaryFromChangelog } = require(syncPluginPath) as {
+      syncLatestReleaseSummaryFromChangelog: (cwd: string, version: string) => string[];
+    };
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "eloquent-release-summary-"));
+
+    try {
+      fs.writeFileSync(
+        path.join(tempDir, "CHANGELOG.md"),
+        "# [1.0.0](https://example.test/compare/v0.9.0...v1.0.0) (2026-03-28)\n\n### Features\n\n* first release\n",
+        "utf8",
+      );
+      fs.writeFileSync(
+        path.join(tempDir, "PACKAGE-UPDATE-SUMMARY.md"),
+        [
+          "<!-- latest-package-headline:start -->",
+          "- old headline",
+          "<!-- latest-package-headline:end -->",
+          "<!-- latest-package-update:start -->",
+          "- old update",
+          "<!-- latest-package-update:end -->",
+        ].join("\n"),
+        "utf8",
+      );
+
+      expect(() =>
+        syncLatestReleaseSummaryFromChangelog(tempDir, "1.1.0"),
+      ).toThrow("CHANGELOG.md has no release entry for package version 1.1.0.");
+      expect(
+        fs.readFileSync(path.join(tempDir, "PACKAGE-UPDATE-SUMMARY.md"), "utf8"),
+      ).toContain("- old headline");
+    } finally {
+      fs.rmSync(tempDir, { recursive: true, force: true });
+    }
   });
 
   test("sync helper updates package.json and doc version markers to the release version", () => {
@@ -155,6 +203,10 @@ describe("semantic-release version sync automation", () => {
                   "- Release summary from test fixture.",
                   "<!-- latest-package-update:end -->",
                   "",
+                  "## Package Dependency Security Audit",
+                  "",
+                  "- Manually reviewed audit status.",
+                  "",
                   "<!-- package-quick-info:start -->",
                   "old",
                   "<!-- package-quick-info:end -->",
@@ -229,11 +281,20 @@ describe("semantic-release version sync automation", () => {
         [
           `## [${releaseVersion}](https://example.test/compare/v${previousVersion}...v${releaseVersion}) (2026-03-28)`,
           "",
+          "### Features",
+          "",
+          "* release fixture feature",
+          "",
           "### Bug Fixes",
           "",
           "* release fixture latest",
+          "* release fixture second bug fix with {curly}",
           "",
           `## [${previousVersion}](https://example.test/compare/v0.8.0...v${previousVersion}) (2026-03-27)`,
+          "",
+          "### Features",
+          "",
+          "* release fixture feature",
           "",
           "### Bug Fixes",
           "",
@@ -298,7 +359,7 @@ describe("semantic-release version sync automation", () => {
       expect(updatedReadme).toContain(`- Version: \`v${releaseVersion}\``);
       expect(updatedReadme).toContain(`- Latest release: \`v${releaseVersion} latest\``);
       expect(updatedReadme).toContain(
-        "- What's new: [Patched. Fixture release headline.](https://alphaconsultings.mintlify.app/release/latest-release-summary)",
+        "- What's new: [Release fixture feature (plus 2 more documented changes).](https://alphaconsultings.mintlify.app/release/latest-release-summary)",
       );
       expect(updatedReadme).toContain(`- Old release: \`v${previousVersion}\``);
       expect(updatedReadme).toContain("Official docs: https://alphaconsultings.mintlify.app");
@@ -310,9 +371,12 @@ describe("semantic-release version sync automation", () => {
       expect(updatedQuickInfo).toContain(`- \`v${previousVersion}\``);
       expect(updatedQuickInfo).toContain(`- Version: \`v${releaseVersion}\``);
       expect(updatedQuickInfo).toContain(
-        "- What's new: [Patched. Fixture release headline.](https://alphaconsultings.mintlify.app/release/latest-release-summary)",
+        "- What's new: [Release fixture feature (plus 2 more documented changes).](https://alphaconsultings.mintlify.app/release/latest-release-summary)",
       );
-      expect(updatedQuickInfo).toContain("Latest update: Release summary from test fixture.");
+      expect(updatedQuickInfo).toContain(
+        "Latest update: Release fixture feature; Release fixture latest; Release fixture second bug fix with {curly}",
+      );
+      expect(updatedQuickInfo).toContain("- Manually reviewed audit status.");
       expect(updatedQuickInfo).toContain("Release history: https://alphaconsultings.mintlify.app/release/history");
       expect(updatedReleaseHistory).toContain(
         `title: Release History / v${releaseVersion} / Latest Release Notes`,
@@ -339,10 +403,14 @@ describe("semantic-release version sync automation", () => {
         `Current package version: \`${releaseVersion}\``,
       );
       expect(updatedLatestReleaseSummary).toContain(
-        "- Patched. Fixture release headline.",
+        "- Release fixture feature (plus 2 more documented changes).",
       );
+      expect(updatedLatestReleaseSummary).toContain("### Features");
+      expect(updatedLatestReleaseSummary).toContain("* release fixture feature");
+      expect(updatedLatestReleaseSummary).toContain("### Bug Fixes");
+      expect(updatedLatestReleaseSummary).toContain("* release fixture latest");
       expect(updatedLatestReleaseSummary).toContain(
-        "- Release summary from test fixture.",
+        "* release fixture second bug fix with &#123;curly&#125;",
       );
       expect(updatedSourceLatestReleaseSummary).toContain(
         `# Latest Release Summary / v${releaseVersion}`,
@@ -351,10 +419,14 @@ describe("semantic-release version sync automation", () => {
         `Current package version: \`${releaseVersion}\``,
       );
       expect(updatedSourceLatestReleaseSummary).toContain(
-        "- Patched. Fixture release headline.",
+        "- Release fixture feature (plus 2 more documented changes).",
       );
+      expect(updatedSourceLatestReleaseSummary).toContain("### Features");
+      expect(updatedSourceLatestReleaseSummary).toContain("* release fixture feature");
+      expect(updatedSourceLatestReleaseSummary).toContain("### Bug Fixes");
+      expect(updatedSourceLatestReleaseSummary).toContain("* release fixture latest");
       expect(updatedSourceLatestReleaseSummary).toContain(
-        "- Release summary from test fixture.",
+        "* release fixture second bug fix with {curly}",
       );
     } finally {
       fs.rmSync(tempDir, { recursive: true, force: true });

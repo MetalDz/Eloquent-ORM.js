@@ -2,9 +2,11 @@
 
 Version: `1.3.0`
 
-This file is the source of truth for the release-focused quick info block that appears in `README.md`.
+The latest-release headline and exact changes in this file are synchronized from the newest `CHANGELOG.md` release entry. The release workflow and `npm run docs:sync-package-metadata` propagate them to the README and latest-release docs page.
 
-Update the latest release summary on every patch, minor, or major release, then run:
+Do not manually edit the marked headline or update blocks. Add release details through Conventional Commits and let Semantic Release generate the changelog entry. The package dependency security audit section below is separately maintained and reviewed.
+
+To run the synchronization locally, use:
 
 ```bash
 npm run docs:sync-package-metadata
@@ -23,13 +25,15 @@ Old Release:
 ## Latest Release Headline
 
 <!-- latest-package-headline:start -->
-- Transaction-scoped ORM helpers and SQL lock support are available in the latest release.
+- Add transaction-scoped ORM helpers and SQL lock support.
 <!-- latest-package-headline:end -->
 
 ## Latest Release Summary
 
 <!-- latest-package-update:start -->
-- Added transaction-scoped ORM helpers and SQL lock support, building on the native transaction and locking support introduced in `1.2.0`.
+### Features
+
+* add transaction-scoped ORM helpers and SQL lock support ([f743ef6](https://github.com/MetalDz/Eloquent-ORM.js/commit/f743ef6d4b76e24dd3ec4fe56525e7b6593f5a58))
 <!-- latest-package-update:end -->
 
 ## Package Dependency Security Audit - 2026-12-06
@@ -47,9 +51,9 @@ Quick info:
 - Package: `@alpha.consultings/eloquent-orm.js`
 - Version: `v1.3.0`
 - Latest release: `v1.3.0 latest`
-- What's new: [Transaction-scoped ORM helpers and SQL lock support are available in the latest release.](https://alphaconsultings.mintlify.app/release/latest-release-summary)
+- What's new: [Add transaction-scoped ORM helpers and SQL lock support.](https://alphaconsultings.mintlify.app/release/latest-release-summary)
 - Old release: `v1.2.0`
-- Latest update: Added transaction-scoped ORM helpers and SQL lock support, building on the native transaction and locking support introduced in `1.2.0`.
+- Latest update: Add transaction-scoped ORM helpers and SQL lock support
 - Official docs: https://alphaconsultings.mintlify.app
 - Quick start: https://alphaconsultings.mintlify.app/getting-started/quick-start
 - Release history: https://alphaconsultings.mintlify.app/release/history
@@ -58,7 +62,7 @@ Quick info:
 
 ## Update Rule
 
-- Refresh the `latest-package-headline` summary on every fix, minor, or major release.
-- Refresh the `latest-package-update` summary on every fix, minor, or major release.
-- Keep the headline short and linkable, and keep the detailed update exact and release-specific.
-- Let the sync script refresh package name, version, docs URL, README output, and the latest release summary docs page.
+- `CHANGELOG.md` is the source of truth for released changes.
+- The sync script copies the current package version's release notes into the marked headline and update blocks.
+- The README quick-info block and latest release docs pages are refreshed from those generated blocks.
+- The package dependency security audit section remains separately maintained and reviewed.

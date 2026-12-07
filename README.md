@@ -17,9 +17,9 @@ Quick info:
 - Package: `@alpha.consultings/eloquent-orm.js`
 - Version: `v1.3.0`
 - Latest release: `v1.3.0 latest`
-- What's new: [Transaction-scoped ORM helpers and SQL lock support are available in the latest release.](https://alphaconsultings.mintlify.app/release/latest-release-summary)
+- What's new: [Add transaction-scoped ORM helpers and SQL lock support.](https://alphaconsultings.mintlify.app/release/latest-release-summary)
 - Old release: `v1.2.0`
-- Latest update: Added transaction-scoped ORM helpers and SQL lock support, building on the native transaction and locking support introduced in `1.2.0`.
+- Latest update: Add transaction-scoped ORM helpers and SQL lock support
 - Official docs: https://alphaconsultings.mintlify.app
 - Quick start: https://alphaconsultings.mintlify.app/getting-started/quick-start
 - Release history: https://alphaconsultings.mintlify.app/release/history

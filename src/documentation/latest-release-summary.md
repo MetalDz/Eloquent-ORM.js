@@ -10,12 +10,14 @@ Last updated: 2026-12-06
 
 ## What's New
 <!-- latest-package-headline:start -->
-- Transaction-scoped ORM helpers and SQL lock support are available in the latest release.
+- Add transaction-scoped ORM helpers and SQL lock support.
 <!-- latest-package-headline:end -->
 
 ## Exact Changes
 <!-- latest-package-update:start -->
-- Added transaction-scoped ORM helpers and SQL lock support, building on the native transaction and locking support introduced in `1.2.0`.
+### Features
+
+* add transaction-scoped ORM helpers and SQL lock support ([f743ef6](https://github.com/MetalDz/Eloquent-ORM.js/commit/f743ef6d4b76e24dd3ec4fe56525e7b6593f5a58))
 <!-- latest-package-update:end -->
 
 ## Package Dependency Security Audit - 2026-12-06

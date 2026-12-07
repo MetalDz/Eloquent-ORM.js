@@ -130,13 +130,129 @@ function normalizeLatestUpdate(content) {
     .split(/\r?\n/)
     .map((line) => line.trim())
     .filter(Boolean)
-    .map((line) => line.replace(/^-+\s*/, ""))
-    .join(" ");
+    .filter((line) => !line.startsWith("#"))
+    .map((line) =>
+      line
+        .replace(/^[-*]+\s*/, "")
+        .replace(/\s+\(\[[0-9a-f]{7,40}\]\([^)]+\)\)$/i, "")
+        .trim(),
+    )
+    .filter(Boolean)
+    .map((line) => `${line[0].toUpperCase()}${line.slice(1)}`)
+    .join("; ");
 }
 
 function normalizeHeadline(content) {
   const normalized = normalizeLatestUpdate(content);
   return normalized.endsWith(".") ? normalized : `${normalized}.`;
+}
+
+function extractReleaseNotes(changelogContent, version) {
+  const headingRegex =
+    /^#{1,2}\s+(?:\[([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?)\]\([^)]+\)|([0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?))\s+\([^)]+\)\s*$/gm;
+  const headings = Array.from(changelogContent.matchAll(headingRegex));
+  const releaseIndex = headings.findIndex(
+    (heading) => (heading[1] || heading[2]) === version,
+  );
+  if (releaseIndex === -1) {
+    return null;
+  }
+
+  const releaseHeading = headings[releaseIndex];
+  const notesStart = releaseHeading.index + releaseHeading[0].length;
+  const nextHeading = headings[releaseIndex + 1];
+  const notesEnd = nextHeading ? nextHeading.index : changelogContent.length;
+  const notes = changelogContent.slice(notesStart, notesEnd).trim();
+  if (!notes) {
+    throw new Error(`CHANGELOG.md has no release notes for version ${version}.`);
+  }
+
+  const items = Array.from(
+    notes.matchAll(/^\s{0,3}[-*]\s+(.+)$/gm),
+    (match) =>
+      match[1]
+        .replace(/\s+\(\[[0-9a-f]{7,40}\]\([^)]+\)\)$/i, "")
+        .trim(),
+  ).filter(Boolean);
+  const firstItem = items[0];
+  if (!firstItem) {
+    throw new Error(`CHANGELOG.md has no change entries for version ${version}.`);
+  }
+
+  const headlineBase = `${firstItem[0].toUpperCase()}${firstItem.slice(1)}`;
+  const additionalChanges =
+    items.length > 1
+      ? ` (plus ${items.length - 1} more documented change${items.length === 2 ? "" : "s"})`
+      : "";
+  const headline = normalizeHeadline(`${headlineBase}${additionalChanges}`);
+
+  return { headline, notes };
+}
+
+function replaceRequiredMarkedBlock(content, startMarker, endMarker, replacement, filePath) {
+  const startIndex = content.indexOf(startMarker);
+  const endIndex = content.indexOf(endMarker);
+  if (
+    startIndex === -1 ||
+    endIndex === -1 ||
+    endIndex <= startIndex ||
+    startIndex !== content.lastIndexOf(startMarker) ||
+    endIndex !== content.lastIndexOf(endMarker)
+  ) {
+    throw new Error(`Expected one well-formed ${startMarker} block in ${filePath}.`);
+  }
+  return replaceMarkedBlock(
+    content,
+    startMarker,
+    endMarker,
+    [startMarker, replacement, endMarker].join("\n"),
+  );
+}
+
+function syncLatestReleaseSummaryFromChangelog(cwd, version) {
+  const changelogPath = path.join(cwd, "CHANGELOG.md");
+  const summaryPath = path.join(cwd, QUICK_INFO_SOURCE_FILE);
+  if (!fs.existsSync(changelogPath) || !fs.existsSync(summaryPath)) {
+    return [];
+  }
+
+  const releaseNotes = extractReleaseNotes(
+    fs.readFileSync(changelogPath, "utf8"),
+    version,
+  );
+  if (!releaseNotes) {
+    throw new Error(`CHANGELOG.md has no release entry for package version ${version}.`);
+  }
+
+  const original = fs.readFileSync(summaryPath, "utf8");
+  const withHeadline = replaceRequiredMarkedBlock(
+    original,
+    LATEST_HEADLINE_START,
+    LATEST_HEADLINE_END,
+    `- ${releaseNotes.headline}`,
+    summaryPath,
+  );
+  const updated = replaceRequiredMarkedBlock(
+    withHeadline,
+    LATEST_UPDATE_START,
+    LATEST_UPDATE_END,
+    releaseNotes.notes,
+    summaryPath,
+  );
+
+  if (updated === original) {
+    return [];
+  }
+  fs.writeFileSync(summaryPath, updated, "utf8");
+  return [summaryPath];
+}
+
+function escapeMdxContent(content) {
+  return content
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/{/g, "&#123;")
+    .replace(/}/g, "&#125;");
 }
 
 function normalizeDocsUrl(homepage) {
@@ -343,17 +459,23 @@ function syncQuickInfoFiles(cwd, packageJson) {
     const headlineEndMarker = isMdx ? LATEST_HEADLINE_MDX_END : LATEST_HEADLINE_END;
     const updateStartMarker = isMdx ? LATEST_UPDATE_MDX_START : LATEST_UPDATE_START;
     const updateEndMarker = isMdx ? LATEST_UPDATE_MDX_END : LATEST_UPDATE_END;
+    const renderedHeadline = isMdx
+      ? escapeMdxContent(`- ${latestHeadline}`)
+      : `- ${latestHeadline}`;
+    const renderedUpdate = isMdx
+      ? escapeMdxContent(latestUpdateBlock)
+      : latestUpdateBlock;
     const withHeadline = replaceMarkedBlock(
       original,
       headlineStartMarker,
       headlineEndMarker,
-      [headlineStartMarker, `- ${latestHeadline}`, headlineEndMarker].join("\n"),
+      [headlineStartMarker, renderedHeadline, headlineEndMarker].join("\n"),
     );
     const withUpdate = replaceMarkedBlock(
       withHeadline,
       updateStartMarker,
       updateEndMarker,
-      [updateStartMarker, `- ${latestUpdate}`, updateEndMarker].join("\n"),
+      [updateStartMarker, renderedUpdate, updateEndMarker].join("\n"),
     );
 
     if (withUpdate !== original) {
@@ -362,7 +484,7 @@ function syncQuickInfoFiles(cwd, packageJson) {
     }
   }
 
-  return changedFiles;
+  return Array.from(new Set(changedFiles));
 }
 
 function syncVersionFiles({ cwd, version }) {
@@ -373,6 +495,8 @@ function syncVersionFiles({ cwd, version }) {
   if (updatePackageJson(packageJsonPath, version)) {
     changedFiles.push(packageJsonPath);
   }
+
+  changedFiles.push(...syncLatestReleaseSummaryFromChangelog(cwd, version));
 
   if (fs.existsSync(quickInfoSourcePath) && updateVersionMarkers(quickInfoSourcePath, version)) {
     changedFiles.push(quickInfoSourcePath);
@@ -399,7 +523,7 @@ function syncVersionFiles({ cwd, version }) {
   const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, "utf8"));
   changedFiles.push(...syncQuickInfoFiles(cwd, packageJson));
 
-  return changedFiles;
+  return Array.from(new Set(changedFiles));
 }
 
 async function prepare(_pluginConfig, context) {
@@ -421,6 +545,8 @@ async function prepare(_pluginConfig, context) {
 
 module.exports = {
   prepare,
+  extractReleaseNotes,
+  syncLatestReleaseSummaryFromChangelog,
   syncVersionFiles,
   syncQuickInfoFiles,
 };
