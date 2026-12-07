@@ -119,37 +119,135 @@
             </div>
           </div>
 
-          <div class="code-panel">
+          <div class="code-panel" data-code-showcase>
             <div class="code-heading">
-              <span class="code-label"><span class="status-dot" aria-hidden="true"></span> Transaction example</span>
-              <span class="code-language">TypeScript · PostgreSQL</span>
+              <span class="code-label">
+                <span class="status-dot" data-code-indicator aria-hidden="true"></span>
+                <span data-code-heading>Row-level locking</span>
+              </span>
+              <span class="code-language" data-code-language>TypeScript · PostgreSQL</span>
             </div>
-            <pre aria-label="Transaction-scoped model query example"><code><span class="syntax-keyword">import</span> { transaction } <span class="syntax-keyword">from</span>
-  <span class="syntax-string">"@alpha.consultings/eloquent-orm.js"</span>;
-<span class="syntax-keyword">import</span> { Appointment } <span class="syntax-keyword">from</span>
-  <span class="syntax-string">"./models/Appointment"</span>;
+            <div class="code-controls" data-code-controls hidden>
+              <div class="code-tabs" role="tablist" aria-label="ORM code examples">
+                <button
+                  class="code-tab"
+                  id="code-tab-transaction"
+                  type="button"
+                  role="tab"
+                  aria-selected="true"
+                  aria-controls="code-example-panel"
+                  data-code-tab="transaction"
+                >PostgreSQL</button>
+                <button
+                  class="code-tab"
+                  id="code-tab-relations"
+                  type="button"
+                  role="tab"
+                  aria-selected="false"
+                  aria-controls="code-example-panel"
+                  data-code-tab="relations"
+                  tabindex="-1"
+                >Relations</button>
+                <button
+                  class="code-tab"
+                  id="code-tab-mongodb"
+                  type="button"
+                  role="tab"
+                  aria-selected="false"
+                  aria-controls="code-example-panel"
+                  data-code-tab="mongodb"
+                  tabindex="-1"
+                >MongoDB</button>
+              </div>
+              <button
+                class="code-playback"
+                type="button"
+                data-code-toggle
+                aria-label="Pause code animation"
+              >
+                <span class="playback-icon" data-code-toggle-icon aria-hidden="true">Ⅱ</span>
+                <span data-code-toggle-label>Pause</span>
+              </button>
+            </div>
+            <div
+              class="code-stage"
+              id="code-example-panel"
+              role="tabpanel"
+              aria-labelledby="code-tab-transaction"
+              tabindex="0"
+            >
+              <pre aria-label="Animated ORM code example" aria-live="off"><code data-live-code>import { transaction } from "@alpha.consultings/eloquent-orm.js";
+import { Appointment, AppointmentEvent } from "./models";
 
-<span class="syntax-keyword">const</span> appointmentId = <span class="syntax-keyword">await</span> transaction(
-  <span class="syntax-string">"pg"</span>,
-  <span class="syntax-keyword">async</span> (tx) =&gt; {
-    <span class="syntax-keyword">const</span> appointment = <span class="syntax-keyword">await</span>
-      Appointment.useTransaction(tx)
-        .where(<span class="syntax-string">"practitioner_id"</span>, <span class="syntax-number">18</span>)
-        .where(<span class="syntax-string">"status"</span>, <span class="syntax-string">"pending"</span>)
-        .forUpdate()
-        .skipLocked()
-        .first();
+const appointmentId = await transaction("pg", async (tx) =&gt; {
+  const appointment = await Appointment.useTransaction(tx)
+    .where("practitioner_id", 18)
+    .where("status", "pending")
+    .forUpdate()
+    .skipLocked()
+    .first();
 
-    <span class="syntax-keyword">if</span> (!appointment) <span class="syntax-keyword">return</span> <span class="syntax-keyword">null</span>;
-    appointment.update({ status: <span class="syntax-string">"confirmed"</span> });
-    <span class="syntax-keyword">await</span> appointment.save();
-    <span class="syntax-keyword">return</span> appointment.id;
-  },
-);</code></pre>
-            <p class="code-caption">
-              ORM operations stay bound to the active transaction with
+  if (!appointment) return null;
+
+  appointment.update({ status: "confirmed" });
+  await appointment.save();
+
+  const event = await AppointmentEvent.useTransaction(tx).create({
+    appointment_id: appointment.id,
+    event: "confirmed",
+  });
+  if (!event) throw new Error("Could not record event.");
+
+  return appointment.id;
+});</code></pre>
+            </div>
+            <template
+              data-code-example="relations"
+              data-heading="Eager-loaded relationships"
+              data-language="TypeScript · SQL"
+              data-caption="Define explicit model relations, then eager-load nested paths with .with(...)."
+            ><code>import { User } from "./models/User";
+
+const users = await User.where("is_active", true)
+  .with("posts.tags")
+  .get();
+
+const user = await (new User())
+  .with("posts", "profile")
+  .find(42);</code></template>
+            <template
+              data-code-example="mongodb"
+              data-heading="One session, two writes"
+              data-language="TypeScript · MongoDB"
+              data-caption="Bind every model to the same transaction context to share the MongoDB session."
+            ><code>import { transaction } from "@alpha.consultings/eloquent-orm.js";
+import { Wallet } from "./models/Wallet";
+import { LedgerEntry } from "./models/LedgerEntry";
+
+await transaction("mongo", async (tx) =&gt; {
+  const wallet = await Wallet.useTransaction(tx)
+    .where("user_id", "u1")
+    .first();
+
+  if (!wallet || wallet.balance_minor &lt; 500) {
+    throw new Error("Wallet is missing or has insufficient funds.");
+  }
+
+  wallet.balance_minor -= 500;
+  await wallet.save();
+
+  const entry = await LedgerEntry.useTransaction(tx).create({
+    user_id: "u1",
+    amount_minor: 500,
+    direction: "debit",
+  });
+  if (!entry) throw new Error("Could not record the ledger entry.");
+});</code></template>
+            <p class="code-caption" data-code-caption>
+              Keep every model operation bound to the active transaction with
               <code>.useTransaction(tx)</code>.
             </p>
+            <p class="visually-hidden" data-code-status aria-live="polite"></p>
           </div>
         </article>
       </section>

@@ -40,6 +40,25 @@ test("page assets exist and the layout supports small screens and reduced motion
   assert.match(css, /prefers-reduced-motion/);
 });
 
+test("code showcase cycles transaction, relationship, and MongoDB examples with user controls", () => {
+  const html = fs.readFileSync(path.join(siteDir, "index.html"), "utf8");
+  const script = fs.readFileSync(path.join(siteDir, "script.js"), "utf8");
+
+  assert.match(html, /role="tablist"/);
+  assert.match(html, /data-code-tab="transaction"/);
+  assert.match(html, /data-code-tab="relations"/);
+  assert.match(html, /data-code-tab="mongodb"/);
+  assert.match(html, /AppointmentEvent\.useTransaction\(tx\)/);
+  assert.match(html, /\.with\("posts\.tags"\)/);
+  assert.match(html, /LedgerEntry\.useTransaction\(tx\)/);
+  assert.match(html, /data-code-toggle/);
+  assert.match(html, /aria-live="polite"/);
+  assert.match(script, /pauseDuration = 2600/);
+  assert.match(script, /prefers-reduced-motion/);
+  assert.match(script, /visibilitychange/);
+  assert.match(script, /ArrowRight/);
+});
+
 test("copy control provides clipboard feedback and GitHub Pages deploys the static site", () => {
   const html = fs.readFileSync(path.join(siteDir, "index.html"), "utf8");
   const script = fs.readFileSync(path.join(siteDir, "script.js"), "utf8");
