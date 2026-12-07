@@ -52,6 +52,7 @@ Some package scanners may report network-access or eval-like signals for this pa
 - The package landing page is static content under `site/`; it does not execute ORM code, connect to package databases, or submit application data to a backend.
 - Its rotating code examples are static snippets rendered in the browser; they are not evaluated or transmitted.
 - Its install-command copy control uses the browser clipboard only after a visitor clicks it.
+- The `site:dev` preview server binds only to `127.0.0.1` and serves files from `site/`.
 - The GitHub Pages workflow uploads only `site/` and does not publish the package runtime or repository secrets.
 
 ## mysql2 Security Note

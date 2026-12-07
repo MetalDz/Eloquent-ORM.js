@@ -67,6 +67,18 @@ test("code showcase includes the supplied models, migrations, and service/contro
   assert.match(script, /ArrowRight/);
 });
 
+test("npm site:dev script serves only the local static site", () => {
+  const packageJson = JSON.parse(fs.readFileSync(path.join(rootDir, "package.json"), "utf8"));
+  const serverPath = path.join(rootDir, "scripts", "serve-site.cjs");
+  const serverScript = fs.readFileSync(serverPath, "utf8");
+
+  assert.equal(packageJson.scripts["site:dev"], "node scripts/serve-site.cjs");
+  assert.match(serverScript, /const host = "127\.0\.0\.1"/);
+  assert.match(serverScript, /path\.resolve\(siteDirectory, requestedPath\)/);
+  assert.match(serverScript, /path\.relative\(siteDirectory, filePath\)/);
+  assert.match(serverScript, /request\.method !== "GET"/);
+});
+
 test("copy control provides clipboard feedback and GitHub Pages deploys the static site", () => {
   const html = fs.readFileSync(path.join(siteDir, "index.html"), "utf8");
   const script = fs.readFileSync(path.join(siteDir, "script.js"), "utf8");

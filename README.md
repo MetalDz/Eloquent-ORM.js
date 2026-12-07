@@ -12,6 +12,8 @@
 
 **Package landing page:** [Interactive ORM examples](https://metaldz.github.io/Eloquent-ORM.js/)
 
+Run it locally with `npm run site:dev` (default: `http://127.0.0.1:4173`; stop with `Ctrl+C`).
+
 Laravel-inspired ORM and CLI for Node.js and TypeScript, with SQL and MongoDB runtime support.
 
 ## Latest release
