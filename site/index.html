@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f4ee">
+    <meta
+      name="description"
+      content="Eloquent ORM JS is a Laravel-inspired ORM and Artisan-style CLI for Node.js and TypeScript, with SQL and MongoDB support."
+    >
+    <link rel="canonical" href="https://metaldz.github.io/Eloquent-ORM.js/">
+    <link rel="stylesheet" href="./styles.css">
+    <script defer src="./script.js"></script>
+    <title>Eloquent ORM JS — A familiar ORM for Node.js</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="page-width header-inner">
+        <a class="brand" href="#top" aria-label="Eloquent ORM JS home">
+          <span class="brand-mark" aria-hidden="true">E</span>
+          <span>Eloquent ORM <span class="brand-muted">JS</span></span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="https://alphaconsultings.mintlify.app/">Documentation</a>
+          <a href="https://github.com/MetalDz/Eloquent-ORM.js">Repository</a>
+          <a
+            class="nav-cta"
+            href="https://www.npmjs.com/package/@alpha.consultings/eloquent-orm.js"
+          >npm package <span aria-hidden="true">↗</span></a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="page-width">
+      <section id="top" class="featured-section" aria-labelledby="page-title">
+        <p class="eyebrow"><span>Open source</span><span class="eyebrow-rule" aria-hidden="true"></span></p>
+        <h1 id="page-title" class="section-title">Featured package</h1>
+        <p class="section-intro">
+          A familiar ORM workflow, designed for Node.js and TypeScript.
+        </p>
+
+        <article class="feature-card" aria-labelledby="package-name">
+          <div class="feature-copy">
+            <div class="badge-row" aria-label="Package information">
+              <a
+                class="badge"
+                href="https://www.npmjs.com/package/@alpha.consultings/eloquent-orm.js"
+              >
+                <span class="badge-dot" aria-hidden="true"></span>
+                <span>npm</span>
+                <img
+                  src="https://img.shields.io/npm/v/@alpha.consultings/eloquent-orm.js?label=version"
+                  alt="npm version"
+                  width="63"
+                  height="20"
+                >
+              </a>
+              <a
+                class="badge"
+                href="https://github.com/MetalDz/Eloquent-ORM.js"
+                aria-label="View repository stars on GitHub"
+              >
+                <span aria-hidden="true">★</span>
+                <img
+                  src="https://img.shields.io/github/stars/MetalDz/Eloquent-ORM.js?style=flat&label=stars"
+                  alt="GitHub stars"
+                  width="61"
+                  height="20"
+                >
+              </a>
+              <a
+                class="badge"
+                href="https://www.npmjs.com/package/@alpha.consultings/eloquent-orm.js"
+                aria-label="View total npm downloads"
+              >
+                <img
+                  src="https://img.shields.io/npm/dt/@alpha.consultings/eloquent-orm.js?label=downloads"
+                  alt="Total npm downloads"
+                  width="100"
+                  height="20"
+                >
+              </a>
+            </div>
+
+            <h2 id="package-name">@alpha.consultings/eloquent-orm.js</h2>
+            <p class="package-description">
+              A Laravel-inspired ORM and Artisan-style CLI for Node.js.
+              Work with SQL and MongoDB through expressive models, relationships,
+              migrations, and transaction-scoped operations.
+            </p>
+
+            <div class="install-box">
+              <span class="terminal-prompt" aria-hidden="true">$</span>
+              <code id="install-command">npm install @alpha.consultings/eloquent-orm.js</code>
+              <button
+                class="copy-button"
+                type="button"
+                data-copy-command
+                aria-label="Copy npm install command"
+              >Copy</button>
+            </div>
+            <p class="copy-status" data-copy-status aria-live="polite"></p>
+
+            <div class="action-row">
+              <a
+                class="button button-primary"
+                href="https://www.npmjs.com/package/@alpha.consultings/eloquent-orm.js"
+              >View npm</a>
+              <a
+                class="button"
+                href="https://alphaconsultings.mintlify.app/getting-started/quick-start"
+              >Documentation</a>
+              <a
+                class="button"
+                href="https://github.com/MetalDz/Eloquent-ORM.js"
+              >GitHub</a>
+            </div>
+          </div>
+
+          <div class="code-panel">
+            <div class="code-heading">
+              <span class="code-label"><span class="status-dot" aria-hidden="true"></span> Transaction example</span>
+              <span class="code-language">TypeScript · PostgreSQL</span>
+            </div>
+            <pre aria-label="Transaction-scoped model query example"><code><span class="syntax-keyword">import</span> { transaction } <span class="syntax-keyword">from</span>
+  <span class="syntax-string">"@alpha.consultings/eloquent-orm.js"</span>;
+<span class="syntax-keyword">import</span> { Appointment } <span class="syntax-keyword">from</span>
+  <span class="syntax-string">"./models/Appointment"</span>;
+
+<span class="syntax-keyword">const</span> appointmentId = <span class="syntax-keyword">await</span> transaction(
+  <span class="syntax-string">"pg"</span>,
+  <span class="syntax-keyword">async</span> (tx) =&gt; {
+    <span class="syntax-keyword">const</span> appointment = <span class="syntax-keyword">await</span>
+      Appointment.useTransaction(tx)
+        .where(<span class="syntax-string">"practitioner_id"</span>, <span class="syntax-number">18</span>)
+        .where(<span class="syntax-string">"status"</span>, <span class="syntax-string">"pending"</span>)
+        .forUpdate()
+        .skipLocked()
+        .first();
+
+    <span class="syntax-keyword">if</span> (!appointment) <span class="syntax-keyword">return</span> <span class="syntax-keyword">null</span>;
+    appointment.update({ status: <span class="syntax-string">"confirmed"</span> });
+    <span class="syntax-keyword">await</span> appointment.save();
+    <span class="syntax-keyword">return</span> appointment.id;
+  },
+);</code></pre>
+            <p class="code-caption">
+              ORM operations stay bound to the active transaction with
+              <code>.useTransaction(tx)</code>.
+            </p>
+          </div>
+        </article>
+      </section>
+
+      <section class="highlights" aria-label="Package highlights">
+        <article class="highlight">
+          <span class="highlight-index">01</span>
+          <div>
+            <h2>Multiple database choices</h2>
+            <p>Use SQL or MongoDB, and install only the optional drivers your app needs.</p>
+          </div>
+        </article>
+        <article class="highlight">
+          <span class="highlight-index">02</span>
+          <div>
+            <h2>Model-first transactions</h2>
+            <p>Keep transaction work explicit by binding each model with <code>.useTransaction(tx)</code>.</p>
+          </div>
+        </article>
+        <article class="highlight">
+          <span class="highlight-index">03</span>
+          <div>
+            <h2>Tools included</h2>
+            <p>Generate models, migrations, services, controllers, factories, and seed workflows from the CLI.</p>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="page-width footer-inner">
+        <p>Open source · Apache-2.0</p>
+        <p>
+          Created by <a href="https://metaldz.github.io/MetalDz/">Fares Mekherbeche</a>
+          <span aria-hidden="true">·</span>
+          <span>© <span data-current-year>2026</span></span>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -17,6 +17,7 @@ Last updated: 2026-12-06
 - Runtime and ORM internals under `src/core/*` and built `dist/*`.
 - Database connection configuration paths and migration/seed execution flows under `src/config/*` and `src/cli/*`.
 - Public package exports from `src/index.ts` (or `dist/index.js`).
+- Static package information and its GitHub Pages deployment workflow under `site/*` and `.github/workflows/pages.yml`.
 
 Out of scope:
 
@@ -45,6 +46,12 @@ Some package scanners may report network-access or eval-like signals for this pa
 - Authentication and access control are consumer responsibilities. Middleware, JWT/session auth, server-to-server authentication, firewall policy, reverse-proxy policy, and route authorization must be configured by the integrating application.
 - Mongo SRV DNS overrides are optional and configuration-driven. When a Mongo connection uses `mongodb+srv://` and `MONGO_DNS_SERVERS` is set, the runtime may call Node's `dns.setServers(...)` to help SRV resolution inside the current process.
 - Eval-like scanner signals usually come from direct dependencies rather than this package's own source. In particular, `mysql2` generates parser functions dynamically, which some supply-chain scanners classify as eval-like behavior.
+
+### Static package landing page
+
+- The package landing page is static content under `site/`; it does not execute ORM code, connect to package databases, or submit application data to a backend.
+- Its install-command copy control uses the browser clipboard only after a visitor clicks it.
+- The GitHub Pages workflow uploads only `site/` and does not publish the package runtime or repository secrets.
 
 ## mysql2 Security Note
 
@@ -92,4 +99,5 @@ This repository's hosted documentation is available at:
 For the current hosted docs and security guidance:
 
 - Official Documentation website: https://alphaconsultings.mintlify.app/
+- Package landing page: https://metaldz.github.io/Eloquent-ORM.js/
 - Security policy: https://github.com/MetalDz/Eloquent-ORM.js/blob/ai_master/SECURITY.md

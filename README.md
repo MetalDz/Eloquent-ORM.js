@@ -10,6 +10,8 @@
 [![docs](https://img.shields.io/badge/docs-official-blue)](https://alphaconsultings.mintlify.app/)
 [![Socket Badge](https://badge.socket.dev/npm/package/@alpha.consultings/eloquent-orm.js)](https://socket.dev/npm/package/@alpha.consultings/eloquent-orm.js)
 
+**Package landing page:** [metaldz.github.io/Eloquent-ORM.js](https://metaldz.github.io/Eloquent-ORM.js/)
+
 Laravel-inspired ORM and CLI for Node.js and TypeScript, with SQL and MongoDB runtime support.
 
 ## Latest release
