@@ -140,14 +140,34 @@
                 >PostgreSQL</button>
                 <button
                   class="code-tab"
-                  id="code-tab-relations"
+                  id="code-tab-models"
                   type="button"
                   role="tab"
                   aria-selected="false"
                   aria-controls="code-example-panel"
-                  data-code-tab="relations"
+                  data-code-tab="models"
                   tabindex="-1"
-                >Relations</button>
+                >Models</button>
+                <button
+                  class="code-tab"
+                  id="code-tab-migrations"
+                  type="button"
+                  role="tab"
+                  aria-selected="false"
+                  aria-controls="code-example-panel"
+                  data-code-tab="migrations"
+                  tabindex="-1"
+                >Migrations</button>
+                <button
+                  class="code-tab"
+                  id="code-tab-service"
+                  type="button"
+                  role="tab"
+                  aria-selected="false"
+                  aria-controls="code-example-panel"
+                  data-code-tab="service"
+                  tabindex="-1"
+                >Service/API</button>
                 <button
                   class="code-tab"
                   id="code-tab-mongodb"
@@ -202,19 +222,86 @@ const appointmentId = await transaction("pg", async (tx) =&gt; {
 });</code></pre>
             </div>
             <template
-              data-code-example="relations"
-              data-heading="Eager-loaded relationships"
-              data-language="TypeScript · SQL"
-              data-caption="Define explicit model relations, then eager-load nested paths with .with(...)."
-            ><code>import { User } from "./models/User";
+data-code-example="models"
+data-heading="A connected model graph"
+data-language="TypeScript · Relations"
+data-caption="From User, Post, and Comment: foreign-key, pivot, and polymorphic relationships."
+            ><code>import { column, validate } from "../../core/schema/SchemaBlueprint";
 
-const users = await User.where("is_active", true)
-  .with("posts.tags")
-  .get();
+static schema = {
+  name: validate(column("string", 255), { required: true, min: 3 }),
+  posts: {
+    kind: "relation", relation: "hasMany", model: "Post",
+    options: { foreignKey: "user_id" },
+  },
+  favorites: {
+    kind: "relation", relation: "belongsToMany", model: "Post", options: {},
+  },
+  comments: {
+    kind: "relation", relation: "morphMany", model: "Comment",
+    options: { morphName: "commentable" },
+  },
+};
 
-const user = await (new User())
-  .with("posts", "profile")
-  .find(42);</code></template>
+// Post.author -> belongsTo(User); Post.favoritedBy -> belongsToMany(User)
+// Post.comments -> morphMany(Comment); Comment.commentable -> morphTo(Commentable)</code></template>
+            <template
+data-code-example="migrations"
+data-heading="PostgreSQL schema and pivot"
+data-language="SQL · PostgreSQL"
+data-caption="Migration excerpts show timestamps, polymorphic comment keys, and a constrained favorites pivot."
+            ><code>CREATE TABLE IF NOT EXISTS "users" (
+  "id" SERIAL PRIMARY KEY,
+  "name" VARCHAR(255),
+  "created_at" TIMESTAMP DEFAULT NOW(),
+  "updated_at" TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS "comments" (
+  "id" SERIAL PRIMARY KEY,
+  "name" VARCHAR(255),
+  "commentable_id" INTEGER NOT NULL,
+  "commentable_type" VARCHAR(255) NOT NULL,
+  "created_at" TIMESTAMP DEFAULT NOW(),
+  "updated_at" TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS "post_user_pivot" (
+  "post_id" INTEGER NOT NULL,
+  "user_id" INTEGER NOT NULL,
+  PRIMARY KEY ("post_id", "user_id"),
+  FOREIGN KEY ("post_id") REFERENCES "posts"("id"),
+  FOREIGN KEY ("user_id") REFERENCES "users"("id")
+);</code></template>
+            <template
+data-code-example="service"
+data-heading="Service to HTTP response"
+data-language="TypeScript · Express"
+data-caption="UserService owns ORM reads and writes; UserController translates a missing model into HTTP 404."
+            ><code>import { User } from "../models/User";
+
+export class UserService {
+  async find(id: number | string) {
+    return User.find(id);
+  }
+
+  async update(id: number | string, data: Record&lt;string, unknown&gt;) {
+    const model = await User.find(id);
+    if (!model) return null;
+    model.update(data);
+    await model.save();
+    return model;
+  }
+}
+
+// UserController.show
+const id = req.params?.id;
+const item = id ? await this.service.find(id) : null;
+if (!item) {
+  res.status(404).json({ message: "User not found" });
+  return;
+}
+res.json(item);</code></template>
             <template
               data-code-example="mongodb"
               data-heading="One session, two writes"

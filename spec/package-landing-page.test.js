@@ -40,17 +40,25 @@ test("page assets exist and the layout supports small screens and reduced motion
   assert.match(css, /prefers-reduced-motion/);
 });
 
-test("code showcase cycles transaction, relationship, and MongoDB examples with user controls", () => {
+test("code showcase includes the supplied models, migrations, and service/controller patterns", () => {
   const html = fs.readFileSync(path.join(siteDir, "index.html"), "utf8");
   const script = fs.readFileSync(path.join(siteDir, "script.js"), "utf8");
 
   assert.match(html, /role="tablist"/);
   assert.match(html, /data-code-tab="transaction"/);
-  assert.match(html, /data-code-tab="relations"/);
+  assert.match(html, /data-code-tab="models"/);
+  assert.match(html, /data-code-tab="migrations"/);
+  assert.match(html, /data-code-tab="service"/);
   assert.match(html, /data-code-tab="mongodb"/);
+  assert.match(html, /relation: "belongsToMany"/);
+  assert.match(html, /Comment\.commentable -> morphTo\(Commentable\)/);
+  assert.match(html, /"commentable_type" VARCHAR\(255\) NOT NULL/);
+  assert.match(html, /"post_user_pivot"/);
+  assert.equal((html.match(/CREATE TABLE IF NOT EXISTS "post_user_pivot"/g) || []).length, 1);
   assert.match(html, /AppointmentEvent\.useTransaction\(tx\)/);
-  assert.match(html, /\.with\("posts\.tags"\)/);
   assert.match(html, /LedgerEntry\.useTransaction\(tx\)/);
+  assert.match(html, /return User\.find\(id\);/);
+  assert.match(html, /res\.status\(404\)\.json/);
   assert.match(html, /data-code-toggle/);
   assert.match(html, /aria-live="polite"/);
   assert.match(script, /pauseDuration = 2600/);

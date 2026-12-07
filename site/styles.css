@@ -396,11 +396,17 @@ button:focus-visible {
   min-width: 0;
   gap: 4px;
   overflow-x: auto;
-  scrollbar-width: none;
+  scroll-behavior: smooth;
+  scrollbar-color: #8c7442 transparent;
+  scrollbar-width: thin;
 }
 
 .code-tabs::-webkit-scrollbar {
-  display: none;
+  height: 3px;
+}
+
+.code-tabs::-webkit-scrollbar-thumb {
+  background: #8c7442;
 }
 
 .code-tab,
@@ -510,6 +516,11 @@ button:focus-visible {
 
 .syntax-method {
   color: #9ec7dd;
+}
+
+.syntax-comment {
+  color: #9a9d99;
+  font-style: italic;
 }
 
 .syntax-string {

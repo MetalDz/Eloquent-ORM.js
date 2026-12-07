@@ -100,8 +100,9 @@ if (codeShowcase) {
   } else {
     const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
     const syntaxPattern =
-      /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b\d+\b|\b(?:import|from|const|await|async|if|return|throw|null|new|true|false)\b|\b(?:transaction|useTransaction|where|forUpdate|skipLocked|first|save|create|with|get|orderBy|limit)\b/g;
-    const keywordPattern = /^(?:import|from|const|await|async|if|return|throw|null|new|true|false)$/;
+      /\/\/.*$|--.*$|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b\d+\b|\b(?:import|from|const|await|async|if|return|throw|null|new|true|false|static|CREATE|TABLE|IF|NOT|EXISTS|SERIAL|PRIMARY|KEY|VARCHAR|INTEGER|TIMESTAMP|DEFAULT|NOW|FOREIGN|REFERENCES)\b|\b(?:transaction|useTransaction|where|forUpdate|skipLocked|first|save|create|with|get|orderBy|limit)\b/g;
+    const keywordPattern =
+      /^(?:import|from|const|await|async|if|return|throw|null|new|true|false|static|CREATE|TABLE|IF|NOT|EXISTS|SERIAL|PRIMARY|KEY|VARCHAR|INTEGER|TIMESTAMP|DEFAULT|NOW|FOREIGN|REFERENCES)$/i;
     const methodPattern =
       /^(?:transaction|useTransaction|where|forUpdate|skipLocked|first|save|create|with|get|orderBy|limit)$/;
     let activeExampleIndex = 0;
@@ -123,7 +124,9 @@ if (codeShowcase) {
         }
 
         const tokenElement = document.createElement("span");
-        if (token.startsWith('"') || token.startsWith("'")) {
+        if (token.startsWith("//") || token.startsWith("--")) {
+          tokenElement.className = "syntax-comment";
+        } else if (token.startsWith('"') || token.startsWith("'")) {
           tokenElement.className = "syntax-string";
         } else if (/^\d+$/.test(token)) {
           tokenElement.className = "syntax-number";
@@ -186,6 +189,15 @@ if (codeShowcase) {
         tab.tabIndex = isSelected ? 0 : -1;
       });
       codePanel.setAttribute("aria-labelledby", activeTab.id);
+
+      const tabsViewport = activeTab.parentElement;
+      const tabBounds = activeTab.getBoundingClientRect();
+      const viewportBounds = tabsViewport.getBoundingClientRect();
+      if (tabBounds.left < viewportBounds.left) {
+        tabsViewport.scrollLeft -= viewportBounds.left - tabBounds.left;
+      } else if (tabBounds.right > viewportBounds.right) {
+        tabsViewport.scrollLeft += tabBounds.right - viewportBounds.right;
+      }
     }
 
     function schedule(callback, delay) {
