@@ -2,7 +2,7 @@
 
 Current package version: `1.3.0`
 
-Last updated: 2026-12-06
+Last updated: 2026-12-07
 
 ## Supported Versions
 
@@ -46,6 +46,7 @@ Some package scanners may report network-access or eval-like signals for this pa
 - Authentication and access control are consumer responsibilities. Middleware, JWT/session auth, server-to-server authentication, firewall policy, reverse-proxy policy, and route authorization must be configured by the integrating application.
 - Mongo SRV DNS overrides are optional and configuration-driven. When a Mongo connection uses `mongodb+srv://` and `MONGO_DNS_SERVERS` is set, the runtime may call Node's `dns.setServers(...)` to help SRV resolution inside the current process.
 - Eval-like scanner signals usually come from direct dependencies rather than this package's own source. In particular, `mysql2` generates parser functions dynamically, which some supply-chain scanners classify as eval-like behavior.
+- The SafeFinder typing correction preserves the concrete model type returned by `find()` so the existing loaded-instance `update(data)` API is available to TypeScript. It changes no runtime behavior or security boundary.
 
 ### Static package landing page
 

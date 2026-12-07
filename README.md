@@ -37,7 +37,8 @@ Quick info:
 - CLI generators for models, services, controllers, migrations, factories, and scenarios.
 - Migration and seed pipelines across test/CLI environments.
 - Built-in cache manager and cache-clearing utilities.
-- Relationship support (`belongsTo`, `hasMany`, `belongsToMany`, morph*).
+- Relationship support (`belongsTo`, `hasMany`, `belongsToMany`, `morphTo`, `morphOne`, `morphMany`).
+- 
 
 ## Install
 
@@ -184,6 +185,8 @@ await User.createMany([
 await User.updateMany([1, 2], { is_active: false });
 await User.deleteMany([1, 2]);
 ```
+
+`Model.find(id)` retains the concrete model type in TypeScript, so loaded-instance `update(data)` remains available. It changes the instance in memory; `save()` persists it.
 
 ### Soft delete + restore
 

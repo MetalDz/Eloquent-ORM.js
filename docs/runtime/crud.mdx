@@ -113,6 +113,8 @@ if (found) {
 }
 ```
 
+`Model.find(id)` retains the concrete model type in TypeScript. `update(data)` changes the loaded instance in memory, and `save()` persists it.
+
 Why this is the preferred path:
 
 - the record is loaded first

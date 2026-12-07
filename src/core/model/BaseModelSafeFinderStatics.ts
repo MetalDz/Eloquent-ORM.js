@@ -39,15 +39,13 @@ export function BaseModelSafeFinderStaticsMixin<
       return (CoreModel.createMany as any).call(this, rows);
     }
 
-    static find(
-      this: new (...args: any[]) => SafeFinderModelInstance,
+    static find<TModel extends SafeFinderModelInstance>(
+      this: new (...args: any[]) => TModel,
       id: number | string,
       pk: string = "id",
-    ): Promise<SafeFinderModelInstance | null> {
-      const instance = new this() as SafeFinderModelInstance & {
-        find(value: number | string, key?: string): Promise<SafeFinderModelInstance | null>;
-      };
-      return instance.find(id, pk);
+    ): Promise<TModel | null> {
+      const instance = new this();
+      return instance.find(id, pk) as Promise<TModel | null>;
     }
 
     static updateById(
