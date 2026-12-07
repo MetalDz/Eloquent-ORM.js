@@ -33,12 +33,15 @@ Quick info:
 
 ## What this package gives you
 
+- Ai Friendly : Use `npx eloquent init --ai` to create AI project guidance for your Ai Agents.
 - SQL and MongoDB model persistence with a Laravel-like runtime API.
-- CLI generators for models, services, controllers, migrations, factories, and scenarios.
+- CLI generators for models, services, controllers, migrations, seeds, factories and scenarios.
 - Migration and seed pipelines across test/CLI environments.
 - Built-in cache manager and cache-clearing utilities.
-- Relationship support (`belongsTo`, `hasMany`, `belongsToMany`, `morphTo`, `morphOne`, `morphMany`).
-- 
+- Relationship support (`belongsTo`,`HasOne`, `hasMany`, `belongsToMany`, `morphTo`, `morphOne`, `morphMany`).
+- Mixin support (`CastsMixin`, `EagerLoadingMixin`, `HooksMixin`, `MorphableMixin`, `MorphableMixin`, `PivotHelperMixin`, `QueryCacheMixin`, `ScopeMixin`, `SerializeMixin`, `SoftDeletesMixin`)
+- Native runtime transactions and locking (useTransaction(tx))
+- Built-in Safe finder and query chain
 
 ## Install
 

@@ -1,5 +1,6 @@
 import fs from "fs";
 import path from "path";
+import { Command } from "commander";
 import { CLI_COMMAND_CATALOG } from "../cli/utils/CliCommandCatalog.js";
 
 describe("ORM hardening phase 1 - CLI help catalog extraction", () => {
@@ -28,6 +29,29 @@ describe("ORM hardening phase 1 - CLI help catalog extraction", () => {
     expect(commands).toContain("factory:status");
     expect(commands).toContain("list");
     expect(new Set(commands).size).toBe(commands.length);
+  });
+
+  test("init command description exposes the AI initializer in root help", () => {
+    jest.doMock("chalk", () => ({ __esModule: true, default: {} }));
+    jest.doMock("../cli/commands/cacheClear.js", () => ({ cacheClear: jest.fn() }));
+    jest.doMock("../cli/commands/cacheStats.js", () => ({ cacheStats: jest.fn() }));
+    jest.doMock("../cli/commands/factoryStatus.js", () => ({ factoryStatus: jest.fn() }));
+    jest.doMock("../cli/commands/initAi.js", () => ({ initAiProject: jest.fn() }));
+    jest.doMock("../cli/utils/CliActionRuntime.js", () => ({ runCliAction: jest.fn() }));
+
+    let registerCliSupportCommands!: (program: Command) => void;
+    jest.isolateModules(() => {
+      ({ registerCliSupportCommands } = require("../cli/utils/CliSupportCommandRegistration.js") as {
+        registerCliSupportCommands: (program: Command) => void;
+      });
+    });
+
+    const program = new Command().name("eloquent");
+    registerCliSupportCommands(program);
+
+    expect(program.helpInformation().replace(/\s+/g, " ")).toContain(
+      "eloquent init --ai",
+    );
   });
 
   test("eloquent list command renders from the shared catalog", () => {

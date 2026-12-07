@@ -11,7 +11,9 @@ export function registerCliSupportCommands(program: Command): void {
   program
     .command("init")
     .option("--ai", "Gather project details and create AI guidance")
-    .description("Initialize project setup files")
+    .description(
+      "Initialize project setup files; run `eloquent init --ai` to create AI project guidance.",
+    )
     .action(async (options: { ai?: boolean }) => {
       if (!options.ai) {
         console.log(chalk.gray("Use `eloquent init --ai` to create AI project guidance."));
