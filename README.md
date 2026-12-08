@@ -35,8 +35,8 @@ Quick info:
 
 - Ai Friendly : Use `npx eloquent init --ai` to create AI project guidance for your Ai Agents.
 - SQL and MongoDB model persistence with a Laravel-like runtime API.
-- CLI generators for models, services, controllers, migrations, seeds, factories and scenarios.
-- Migration and seed pipelines across test/CLI environments.
+- CLI generators for models, services, controllers, migrations, seeds, factories and built-in Test scenarios.
+- Migration and seed pipelines across App & test/CLI environments.
 - Built-in cache manager and cache-clearing utilities.
 - Relationship support (`belongsTo`,`HasOne`, `hasMany`, `belongsToMany`, `morphTo`, `morphOne`, `morphMany`).
 - Mixin support (`CastsMixin`, `EagerLoadingMixin`, `HooksMixin`, `MorphableMixin`, `MorphableMixin`, `PivotHelperMixin`, `QueryCacheMixin`, `ScopeMixin`, `SerializeMixin`, `SoftDeletesMixin`)
@@ -92,7 +92,7 @@ The following versions are the current supported and CI-tested prerequisites.
 Run commands with:
 
 ```bash
-npx eloquent
+npx eloquent list
 ```
 
 ## Quick start (CLI + runtime)
@@ -381,6 +381,7 @@ Some package scanners flag this package for network access and eval-like behavio
 
 - Outbound DB/cache connections are by design. This package opens runtime connections to MySQL, PostgreSQL, MongoDB, SQLite, and Memcached when those drivers are configured.
 - Network destinations and ports are configuration-driven. Database/cache hosts, ports, URIs, and credentials come from your environment variables and connection config, for example `DB_HOST`, `DB_PORT`, `PG_HOST`, `PG_PORT`, `MONGO_URI`, `MONGO_TEST_URI`, `MEMCACHED_HOST`, and `MEMCACHED_PORT`.
+- PostgreSQL test traffic uses `PG_TEST_NAME`/`PG_TEST_DB_NAME` when configured; otherwise it defaults to `db_test_pg` instead of reusing `PG_NAME`. Keep test resets scoped to a dedicated test database.
 - This package does not expose a public network service by itself. If you generate controllers and bind them into an Express or other REST API server, the HTTP port and external exposure are chosen by the consuming application, not by this package.
 - REST API protection is also application-owned. Authentication, authorization, middleware, JWT/session handling, reverse-proxy policy, server hardening, firewall rules, and least-privilege access control must be configured by the developer integrating the generated controllers or services.
 - Mongo SRV mode may use custom DNS resolvers when configured. If you use a `mongodb+srv://` URI and set `MONGO_DNS_SERVERS`, the runtime may call Node's in-process DNS resolver override for Mongo SRV lookups.

@@ -98,7 +98,7 @@ describe("Branch coverage 100% - phase 38 makeFactory branches", () => {
     );
     writeTemplate(
       "pivot-factory",
-      'export const pivot = "{{PivotFactoryName}}|{{pivotTable}}|{{foreignKey}}|{{relatedKey}}";'
+      'export const pivot = "{{PivotFactoryName}}|{{pivotTable}}|{{foreignKey}}|{{relatedKey}}|{{storageKind}}";'
     );
 
     jest.spyOn(ModelIntrospector, "analyze").mockResolvedValue({
@@ -146,7 +146,12 @@ describe("Branch coverage 100% - phase 38 makeFactory branches", () => {
     expect(main).toContain("attach existing Tag");
     expect(main).toContain("morph example");
 
-    expect(pivot).toContain("PostTagPivotFactory|posts_tags|post_id|tag_id");
+    expect(pivot).toContain("PostTagPivotFactory|posts_tags|post_id|tag_id|sql");
+
+    await makeFactory("Post", { test: true, force: true, mongo: true });
+    expect(fs.readFileSync(pivotPath, "utf8")).toContain(
+      "PostTagPivotFactory|posts_tags|post_id|tag_id|mongo"
+    );
   });
 
   test("skips overwrite when files already exist and overwrites with --force", async () => {

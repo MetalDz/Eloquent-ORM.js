@@ -110,6 +110,7 @@ describe("LTS phase 5 ArtifactStorage coverage", () => {
     const unreadableModelPath = path.join(modelsDir, "UnreadableModel.ts");
     const bareModelPath = path.join(modelsDir, "BareModel");
     const directFactoryPath = path.join(factoriesDir, "DirectFactory.ts");
+    const declaredStorageFactoryPath = path.join(factoriesDir, "DeclaredStorageFactory.ts");
     const unreadableFactoryPath = path.join(factoriesDir, "UnreadableFactory.ts");
     const unreadableModelFactoryPath = path.join(factoriesDir, "UnreadableModelFactory.ts");
     const loaderFactoryPath = path.join(factoriesDir, "LoaderFactory.ts");
@@ -139,6 +140,11 @@ describe("LTS phase 5 ArtifactStorage coverage", () => {
     fs.writeFileSync(
       directFactoryPath,
       'import { DirectModel } from "../models/DirectModel.ts";\nexport class DirectFactory {}',
+      "utf8",
+    );
+    fs.writeFileSync(
+      declaredStorageFactoryPath,
+      'export class DeclaredStorageFactory { static readonly storageKind = "mongo" as const; }',
       "utf8",
     );
     fs.writeFileSync(
@@ -250,6 +256,7 @@ describe("LTS phase 5 ArtifactStorage coverage", () => {
         "unknown",
       );
       expect(resolveFactoryStorageKindFromFile(directFactoryPath, false)).toBe("sql");
+      expect(resolveFactoryStorageKindFromFile(declaredStorageFactoryPath, false)).toBe("mongo");
       expect(resolveFactoryStorageKindFromFile(blankImportFactoryPath, false)).toBe("sql");
       expect(resolveFactoryStorageKindFromFile(nodenextFactoryPath, false)).toBe("sql");
       expect(resolveFactoryStorageKindFromFile(bareSourceFactoryPath, false)).toBe("sql");

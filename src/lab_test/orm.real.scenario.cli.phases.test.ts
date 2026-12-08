@@ -117,6 +117,8 @@ function testMysqlEnv(): NodeJS.ProcessEnv {
 function testPgEnv(): NodeJS.ProcessEnv {
   return {
     DB_TEST_CONNECTION: "pg_test",
+    PG_TEST_NAME:
+      process.env.PG_TEST_NAME || process.env.PG_TEST_DB_NAME || "db_test_pg",
   };
 }
 
@@ -162,6 +164,11 @@ function assertCliSuccess(result: CliResult, args: string[]): void {
   }
 
   expect(result.signal).toBeNull();
+  if (result.status !== 0) {
+    throw new Error(
+      `CLI command failed after ${result.durationMs}ms: eloquent ${args.join(" ")}\n\n${result.combined}`
+    );
+  }
   expect(result.status).toBe(0);
 }
 
@@ -331,8 +338,6 @@ async function resetTestPgDatabase(): Promise<void> {
   await resetPgDatabase(
     process.env.PG_TEST_NAME ||
       process.env.PG_TEST_DB_NAME ||
-      process.env.PG_NAME ||
-      process.env.PG_DB_NAME ||
       "db_test_pg",
     {
       host: process.env.PG_TEST_HOST || process.env.PG_HOST || "localhost",

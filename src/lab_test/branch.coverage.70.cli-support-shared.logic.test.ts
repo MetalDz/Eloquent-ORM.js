@@ -61,7 +61,10 @@ describe("Branch coverage 70 - CLI support shared helpers", () => {
       SQLITE_PATH: "./cli.integration.app.sqlite",
     });
     expect(shared.testMysqlEnv()).toEqual({ DB_TEST_CONNECTION: "mysql_test" });
-    expect(shared.testPgEnv()).toEqual({ DB_TEST_CONNECTION: "pg_test" });
+    expect(shared.testPgEnv()).toEqual({
+      DB_TEST_CONNECTION: "pg_test",
+      PG_TEST_NAME: "db_test_pg",
+    });
     expect(shared.testSqliteEnv()).toEqual({
       DB_TEST_CONNECTION: "sqlite_test",
       SQLITE_TEST_PATH: "./cli.integration.test.sqlite",

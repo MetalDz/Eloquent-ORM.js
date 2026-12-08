@@ -77,6 +77,8 @@ export function testMysqlEnv(): NodeJS.ProcessEnv {
 export function testPgEnv(): NodeJS.ProcessEnv {
   return {
     DB_TEST_CONNECTION: "pg_test",
+    PG_TEST_NAME:
+      process.env.PG_TEST_NAME || process.env.PG_TEST_DB_NAME || "db_test_pg",
   };
 }
 
@@ -119,8 +121,6 @@ export async function resetTestPg(): Promise<void> {
   await resetPgDatabase(
     process.env.PG_TEST_NAME ||
       process.env.PG_TEST_DB_NAME ||
-      process.env.PG_NAME ||
-      process.env.PG_DB_NAME ||
       "db_test_pg",
     {
       host: process.env.PG_TEST_HOST || process.env.PG_HOST || "localhost",

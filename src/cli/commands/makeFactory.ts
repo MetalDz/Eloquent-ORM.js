@@ -243,6 +243,7 @@ export async function makeFactory(
           pivotTable,
           foreignKey,
           relatedKey,
+          storageKind: options.mongo ? "mongo" : "sql",
           packageImportPath: pivotPackageImportPath,
         } as const;
 

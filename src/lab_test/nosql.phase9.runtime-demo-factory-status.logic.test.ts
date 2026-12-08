@@ -6,6 +6,7 @@ import { loadFactories } from "../cli/utils/factories/FactoryLoader.js";
 import { FactoryRegistry } from "../cli/utils/factories/FactoryRegistry.js";
 import * as tsRuntime from "../cli/utils/typescript/tsRuntime.js";
 import { MongoModel, SqlModel } from "../core/model/BaseModel.js";
+import * as artifactStorage from "../cli/utils/ArtifactStorage.js";
 
 jest.mock("chalk", () => ({
   __esModule: true,
@@ -76,6 +77,14 @@ describe("NoSQL phase 9 runtime demo/factory-status smoke contract", () => {
       }
       return { UserFactory };
     });
+    jest
+      .spyOn(artifactStorage, "resolveFactoryStorageKindFromCtor")
+      .mockReturnValue("unknown");
+    jest
+      .spyOn(artifactStorage, "resolveFactoryStorageKindFromFile")
+      .mockImplementation((filePath: string) =>
+        filePath.includes("GeoLocationFactory") ? "mongo" : "sql"
+      );
 
     const tableSpy = jest.spyOn(console, "table");
 

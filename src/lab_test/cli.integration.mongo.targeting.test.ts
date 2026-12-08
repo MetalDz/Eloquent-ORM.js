@@ -107,7 +107,9 @@ describeIfBuiltMongo("CLI integration: mongo targeting", () => {
     assertCliSuccess(statusResult, statusArgs);
 
     expect(statusResult.combined).toContain(factoryName);
-    expect(statusResult.combined).not.toContain("UserFactory");
+    expect(statusResult.combined).toContain(
+      "Skipping incompatible factory for mongo: UserFactory"
+    );
     expect(statusResult.combined).toContain("1 factories registered");
   });
 

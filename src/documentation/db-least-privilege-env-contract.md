@@ -81,6 +81,8 @@ Fallback compatibility:
 - `PG_HOST`, `PG_USER`, `PG_PASSWORD`, `PG_NAME`/`PG_DB_NAME`, `PG_PORT`
 - `PG_TEST_HOST`, `PG_TEST_USER`, `PG_TEST_PASSWORD`, `PG_TEST_NAME`/`PG_TEST_DB_NAME`, `PG_TEST_PORT`
 
+When neither PostgreSQL test database key is set, the test connection defaults to `db_test_pg` and does not inherit the application database name. Keep test reset permissions scoped to that dedicated database.
+
 ## SQLite Contract
 - Runtime path:
   - `SQLITE_RUNTIME_PATH` (fallback `SQLITE_PATH`)

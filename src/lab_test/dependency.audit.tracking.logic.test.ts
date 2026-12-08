@@ -120,7 +120,7 @@ describe("dependency audit tracking gates", () => {
     expect(runtimeConnection).not.toContain("driver: sqlite3.Database");
     expect(packageJson.peerDependencies?.["better-sqlite3"]).toBe(">=12.2.0");
     expect(packageJson.peerDependenciesMeta?.["better-sqlite3"]?.optional).toBe(true);
-    expect(packageJson.devDependencies?.["better-sqlite3"]).toBe(">=12.2.0");
+    expect(packageJson.devDependencies?.["better-sqlite3"]).toBe("^13.2.0");
     expect(JSON.stringify(packageJson)).not.toContain('"sqlite3"');
   });
 });

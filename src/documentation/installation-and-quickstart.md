@@ -164,7 +164,7 @@ CACHE_DIR=.cache
 - `PG_TEST_PORT`: PostgreSQL port for isolated test traffic.
 - `PG_TEST_USER`: PostgreSQL username for isolated test traffic.
 - `PG_TEST_PASSWORD`: PostgreSQL password for isolated test traffic.
-- `PG_TEST_NAME`: PostgreSQL database name for isolated test traffic.
+- `PG_TEST_NAME`: PostgreSQL database name for isolated test traffic. If omitted, the test connection defaults to `db_test_pg` rather than reusing `PG_NAME`.
 
 ### SQLite Constants
 - `SQLITE_PATH`: file path for the runtime SQLite database.

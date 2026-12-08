@@ -10,24 +10,24 @@ Snapshot date: `2026-11-29`
 - template roots scanned: `src/cli`, `src/cli/templates`
 
 ## Direct source migration surface
-- local relative import/require matches in `src` and `bin`: `1419`
-- unique TypeScript files affected: `327`
-- runtime-qualified import/export local specifiers: `1042`
+- local relative import/require matches in `src` and `bin`: `1423`
+- unique TypeScript files affected: `328`
+- runtime-qualified import/export local specifiers: `1045`
 - runtime-qualified dynamic local specifiers: `240`
-- local require() calls: `137`
+- local require() calls: `138`
 
 ## Direct source hotspot breakdown
-- `src/lab_test`: `231 files / 1068 matches`
-- `src/cli`: `50 files / 213 matches`
+- `src/lab_test`: `232 files / 1070 matches`
+- `src/cli`: `50 files / 215 matches`
 - `src/core`: `42 files / 124 matches`
 - `other`: `3 files / 13 matches`
 - `bin`: `1 files / 1 matches`
 
 ## Generator and template emission blockers
-- relative import/require string matches in generator sources and templates: `214`
+- relative import/require string matches in generator sources and templates: `216`
 - unique generator/template files affected: `50`
 - `src/cli/commands`: `20 files / 118 matches`
-- `src/cli/utils`: `29 files / 84 matches`
+- `src/cli/utils`: `29 files / 86 matches`
 - `src/cli/other`: `1 files / 12 matches`
 
 ## Test assertion blockers

@@ -175,8 +175,8 @@ describeIfBuilt("CLI integration: generators", () => {
     expect(appResult.combined).toContain("Model registry created");
     expect(fs.existsSync(appRegistryFile)).toBe(true);
     const appContent = fs.readFileSync(appRegistryFile, "utf8");
-    expect(appContent).toContain('import { registerModels, type RegisterModelsOptions } from "../index";');
-    expect(appContent).toContain(`import { ${appModelName} } from "./models/${appModelName}";`);
+    expect(appContent).toContain('import { registerModels, type RegisterModelsOptions } from "../index.js";');
+    expect(appContent).toContain(`import { ${appModelName} } from "./models/${appModelName}.js";`);
     expect(appContent).toContain("export function registerAppModels(");
     expect(appContent).toContain(`registerModels([...APP_MODELS], options);`);
 
@@ -191,9 +191,9 @@ describeIfBuilt("CLI integration: generators", () => {
     expect(testResult.combined).toContain("Model registry created");
     expect(fs.existsSync(testRegistryFile)).toBe(true);
     const testContent = fs.readFileSync(testRegistryFile, "utf8");
-    expect(testContent).toContain('import { registerModels, type RegisterModelsOptions } from "../index";');
+    expect(testContent).toContain('import { registerModels, type RegisterModelsOptions } from "../index.js";');
     expect(testContent).toContain(
-      `import { ${testModelName} } from "./database/models/${testModelName}";`,
+      `import { ${testModelName} } from "./database/models/${testModelName}.js";`,
     );
     expect(testContent).toContain("export function registerTestModels(");
     expect(testContent).toContain(`registerModels([...TEST_MODELS], options);`);
@@ -229,7 +229,7 @@ describeIfBuilt("CLI integration: generators", () => {
     expect(appResult.combined).toContain(`Factory generation complete for model: ${appModelName}`);
     expect(fs.existsSync(appFactoryFile)).toBe(true);
     expect(fs.readFileSync(appFactoryFile, "utf8")).toContain(
-      'import { Factory } from "../../../index";',
+      'import { Factory } from "../../../index.js";',
     );
     expect(fs.readFileSync(appFactoryFile, "utf8")).toContain(`model = ${appModelName};`);
 
@@ -247,7 +247,7 @@ describeIfBuilt("CLI integration: generators", () => {
     expect(testResult.combined).toContain(`Factory generation complete for model: ${testModelName}`);
     expect(fs.existsSync(testFactoryFile)).toBe(true);
     expect(fs.readFileSync(testFactoryFile, "utf8")).toContain(
-      'import { Factory } from "../../../index";',
+      'import { Factory } from "../../../index.js";',
     );
     expect(fs.readFileSync(testFactoryFile, "utf8")).toContain(`model = ${testModelName};`);
   });

@@ -72,6 +72,17 @@ describe("DB user role separation env contract", () => {
     expect(config.database).toBe("pg_app_db");
   });
 
+  test("keeps the PostgreSQL test database separate from the app database", () => {
+    const config = resolvePgEnv({ PG_NAME: "app_db" }, { test: true });
+    const explicitTestConfig = resolvePgEnv(
+      { PG_NAME: "app_db", PG_TEST_NAME: "explicit_test_db" },
+      { test: true }
+    );
+
+    expect(config.database).toBe("db_test_pg");
+    expect(explicitTestConfig.database).toBe("explicit_test_db");
+  });
+
   test("resolves sqlite runtime vs migration paths", () => {
     const runtimePath = resolveSqlitePath({
       ELOQUENT_DB_ROLE: "runtime",

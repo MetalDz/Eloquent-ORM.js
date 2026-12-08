@@ -6,6 +6,7 @@ import { createTargetedArtifactDecision, summarizeSkippedArtifacts } from "../Ar
 import {
   matchesTargetStorageKind,
   resolveFactoryStorageKindFromCtor,
+  resolveFactoryStorageKindFromFile,
   type StorageKind,
 } from "../ArtifactStorage.js";
 import { PathMap } from "../PathMap.js";
@@ -78,7 +79,15 @@ export class FactoryRegistry {
             continue;
           }
 
-          const factoryStorageKind = resolveFactoryStorageKindFromCtor(exported);
+          const factoryStorageKindFromFile = resolveFactoryStorageKindFromFile(
+            fullPath,
+            isTest,
+            exported
+          );
+          const factoryStorageKind =
+            factoryStorageKindFromFile === "unknown"
+              ? resolveFactoryStorageKindFromCtor(exported)
+              : factoryStorageKindFromFile;
           if (
             options.storageKind &&
             !matchesTargetStorageKind(factoryStorageKind, options.storageKind)

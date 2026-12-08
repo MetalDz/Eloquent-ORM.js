@@ -21,10 +21,6 @@ import {
   testPgEnv,
   testSqliteEnv,
 } from "./support/cli.integration.connection.shared.js";
-import {
-  clearLoadedModuleCache,
-  loadModule,
-} from "../cli/utils/typescript/tsRuntime.js";
 
 jest.setTimeout(420000);
 
@@ -35,15 +31,9 @@ const postModelPath = path.resolve(rootDir, "src/test/database/models/Post.ts");
 const commentModelPath = path.resolve(rootDir, "src/test/database/models/Comment.ts");
 const userControllerPath = path.resolve(rootDir, "src/test/controllers/UserController.ts");
 const postControllerPath = path.resolve(rootDir, "src/test/controllers/PostController.ts");
-const userServicePath = path.resolve(rootDir, "src/test/services/UserService.ts");
-const postServicePath = path.resolve(rootDir, "src/test/services/PostService.ts");
 const connectionFactoryPath = path.resolve(
   rootDir,
   "src/core/connection/ConnectionFactory.ts"
-);
-const databaseConnectionPath = path.resolve(
-  rootDir,
-  "src/core/connection/DatabaseConnection.ts"
 );
 const modelRegistryPath = path.resolve(
   rootDir,
@@ -54,11 +44,7 @@ const modelRegistrationPath = path.resolve(
   "src/core/orm/mixins/utils/modelRegistration.ts"
 );
 const databaseConfigPath = path.resolve(rootDir, "src/config/database.ts");
-const dbRoleEnvPath = path.resolve(rootDir, "src/config/dbRoleEnv.ts");
 const sqliteRuntimePath = path.resolve(rootDir, "data.test.sqlite");
-const baseModelPath = path.resolve(rootDir, "src/core/model/BaseModel.ts");
-const coreModelPath = path.resolve(rootDir, "src/core/model/CoreModel.ts");
-const hooksMixinPath = path.resolve(rootDir, "src/core/orm/mixins/HooksMixin.ts");
 
 type DriverCase = {
   label: string;
@@ -173,39 +159,16 @@ function expectStatus(
   }
 }
 
-function clearGeneratedRestModuleCache(): void {
-  for (const filePath of [
-    userModelPath,
-    postModelPath,
-    commentModelPath,
-    userControllerPath,
-    postControllerPath,
-    userServicePath,
-    postServicePath,
-    connectionFactoryPath,
-    databaseConnectionPath,
-    modelRegistryPath,
-    modelRegistrationPath,
-    databaseConfigPath,
-    dbRoleEnvPath,
-    baseModelPath,
-    coreModelPath,
-    hooksMixinPath,
-  ]) {
-    clearLoadedModuleCache(filePath);
-  }
-}
-
 function loadRuntimeOrmUtilities() {
-  const connectionFactoryModule = loadModule(connectionFactoryPath) as {
+  const connectionFactoryModule = jest.requireActual(connectionFactoryPath) as {
     closeAllConnections: () => Promise<void>;
   };
-  const modelRegistryModule = loadModule(modelRegistryPath) as {
+  const modelRegistryModule = jest.requireActual(modelRegistryPath) as {
     ModelRegistry: {
       clear(): void;
     };
   };
-  const modelRegistrationModule = loadModule(modelRegistrationPath) as {
+  const modelRegistrationModule = jest.requireActual(modelRegistrationPath) as {
     registerModels(
       modelCtors: Array<new (...args: never[]) => unknown>,
       options?: { strict?: boolean }
@@ -220,14 +183,20 @@ function loadRuntimeOrmUtilities() {
 }
 
 function loadScenarioRuntime() {
-  clearGeneratedRestModuleCache();
+  jest.resetModules();
   const { ModelRegistry, registerModels } = loadRuntimeOrmUtilities();
   ModelRegistry.clear();
 
-  const userModule = loadModule(userModelPath) as { User: new (...args: never[]) => unknown };
-  const postModule = loadModule(postModelPath) as { Post: new (...args: never[]) => unknown };
-  const commentModule = loadModule(commentModelPath) as { Comment: new (...args: never[]) => unknown };
-  const userControllerModule = loadModule(userControllerPath) as {
+  const userModule = jest.requireActual(userModelPath) as {
+    User: new (...args: never[]) => unknown;
+  };
+  const postModule = jest.requireActual(postModelPath) as {
+    Post: new (...args: never[]) => unknown;
+  };
+  const commentModule = jest.requireActual(commentModelPath) as {
+    Comment: new (...args: never[]) => unknown;
+  };
+  const userControllerModule = jest.requireActual(userControllerPath) as {
     UserController: new () => {
       index(req: unknown, res: unknown): Promise<void>;
       show(req: unknown, res: unknown): Promise<void>;
@@ -236,7 +205,7 @@ function loadScenarioRuntime() {
       destroy(req: unknown, res: unknown): Promise<void>;
     };
   };
-  const postControllerModule = loadModule(postControllerPath) as {
+  const postControllerModule = jest.requireActual(postControllerPath) as {
     PostController: new () => {
       index(req: unknown, res: unknown): Promise<void>;
       show(req: unknown, res: unknown): Promise<void>;
@@ -262,8 +231,8 @@ function loadScenarioRuntime() {
   };
 }
 
-function buildRestApp() {
-  const { UserController, PostController } = loadScenarioRuntime();
+function buildRestApp(runtime: ReturnType<typeof loadScenarioRuntime>) {
+  const { UserController, PostController } = runtime;
   const userController = new UserController();
   const postController = new PostController();
   const app = express();
@@ -337,8 +306,10 @@ async function exerciseDriverRestMatrix(driver: DriverCase): Promise<void> {
   }
 
   try {
+    const runtime = loadScenarioRuntime();
+
     if (driver.testConnection === "sqlite_test") {
-      const databaseModule = loadModule(databaseConfigPath) as {
+      const databaseModule = jest.requireActual(databaseConfigPath) as {
         dbConfig: {
           connections: {
             sqlite_test?: { sqlitePath?: string };
@@ -350,7 +321,7 @@ async function exerciseDriverRestMatrix(driver: DriverCase): Promise<void> {
       }
     }
 
-    const app = buildRestApp();
+    const app = buildRestApp(runtime);
     const started = await startServer(app);
     server = started.server;
 

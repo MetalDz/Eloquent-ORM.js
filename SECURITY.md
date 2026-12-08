@@ -2,7 +2,7 @@
 
 Current package version: `1.3.0`
 
-Last updated: 2026-12-07
+Last updated: 2026-12-08
 
 ## Supported Versions
 
@@ -42,6 +42,7 @@ Some package scanners may report network-access or eval-like signals for this pa
 
 - Outbound network connections are intentional. The package connects to configured MySQL, PostgreSQL, MongoDB, and Memcached services at runtime.
 - Database/cache destinations are configuration-driven. Hosts, ports, URIs, and credentials are supplied by environment variables and connection config, such as `DB_PORT`, `PG_PORT`, `MONGO_URI`, and `MEMCACHED_PORT`.
+- PostgreSQL test connections use `PG_TEST_NAME`/`PG_TEST_DB_NAME` when set; otherwise they default to `db_test_pg` rather than inheriting the application database name. Keep destructive test reset permissions scoped to a dedicated test database.
 - The package does not open a public REST endpoint by itself. When a consumer wires generated controllers into Express or another HTTP server, the listening port and exposure model are controlled by the consumer application.
 - Authentication and access control are consumer responsibilities. Middleware, JWT/session auth, server-to-server authentication, firewall policy, reverse-proxy policy, and route authorization must be configured by the integrating application.
 - Mongo SRV DNS overrides are optional and configuration-driven. When a Mongo connection uses `mongodb+srv://` and `MONGO_DNS_SERVERS` is set, the runtime may call Node's `dns.setServers(...)` to help SRV resolution inside the current process.

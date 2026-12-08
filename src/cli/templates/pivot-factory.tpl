@@ -8,6 +8,7 @@ const PivotModel = PivotHelperMixin(PivotModelBase);
  * Table: {{pivotTable}}
  */
 export class {{PivotFactoryName}} extends Factory<BaseModel> {
+  static readonly storageKind = "{{storageKind}}" as const;
   readonly model = PivotModel;
 
   definition(): Partial<Record<string, unknown>> {

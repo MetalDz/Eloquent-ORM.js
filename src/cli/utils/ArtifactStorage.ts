@@ -166,10 +166,19 @@ function collectModelImportBasenames(filePath: string): string[] {
 
 export function resolveFactoryStorageKindFromFile(
   filePath: string,
-  isTest: boolean
+  isTest: boolean,
+  factoryCtor?: unknown
 ): StorageKind {
   if (!fs.existsSync(filePath)) {
     return "unknown";
+  }
+
+  const content = readFileContent(filePath);
+  const declaredStorageKind = content?.match(
+    /\bstatic\s+(?:readonly\s+)?storageKind\s*=\s*["'`](mongo|sql)["'`]/
+  )?.[1];
+  if (declaredStorageKind === "mongo" || declaredStorageKind === "sql") {
+    return declaredStorageKind;
   }
 
   const modelsDir = PathMap.models(isTest);
@@ -196,11 +205,17 @@ export function resolveFactoryStorageKindFromFile(
     return collapseStorageKinds(kinds);
   }
 
+  if (factoryCtor !== undefined) {
+    return resolveFactoryStorageKindFromCtor(factoryCtor);
+  }
+
   const importedModule = loadModule(filePath);
   const exportName = Object.keys(importedModule).find((name) =>
     name.endsWith("Factory")
   );
-  return resolveFactoryStorageKindFromCtor(exportName ? importedModule[exportName] : undefined);
+  return resolveFactoryStorageKindFromCtor(
+    factoryCtor ?? (exportName ? importedModule[exportName] : undefined)
+  );
 }
 
 function collectFactoryImportBasenames(filePath: string): string[] {

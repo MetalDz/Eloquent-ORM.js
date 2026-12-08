@@ -26,6 +26,10 @@ const cliSourcePaths = [
 
 const commandMatrix: CommandSpec[] = [
   {
+    name: "init",
+    expectedFlags: ["--ai"],
+  },
+  {
     name: "make:model",
     expectedFlags: [
       "--test",

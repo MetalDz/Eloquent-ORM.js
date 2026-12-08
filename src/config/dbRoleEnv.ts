@@ -169,18 +169,23 @@ export function resolvePgEnv(
     ],
     ""
   );
-  const database = pickFirstDefined(
-    env,
-    [
-      `${prefix}_${roleKey}_NAME`,
-      `${prefix}_${roleKey}_DB_NAME`,
-      `${prefix}_NAME`,
-      `${prefix}_DB_NAME`,
+  const databaseKeys = [
+    `${prefix}_${roleKey}_NAME`,
+    `${prefix}_${roleKey}_DB_NAME`,
+    `${prefix}_NAME`,
+    `${prefix}_DB_NAME`,
+  ];
+  if (!isTest) {
+    databaseKeys.push(
       `PG_${roleKey}_NAME`,
       `PG_${roleKey}_DB_NAME`,
       "PG_NAME",
-      "PG_DB_NAME",
-    ],
+      "PG_DB_NAME"
+    );
+  }
+  const database = pickFirstDefined(
+    env,
+    databaseKeys,
     isTest ? "db_test_pg" : "test_db"
   );
   const port = pickFirstNumber(

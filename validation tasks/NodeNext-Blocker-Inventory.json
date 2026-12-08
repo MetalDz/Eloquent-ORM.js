@@ -6,12 +6,12 @@
       "src",
       "bin"
     ],
-    "totalMatches": 1419,
-    "uniqueFiles": 327,
+    "totalMatches": 1423,
+    "uniqueFiles": 328,
     "byKind": [
       {
         "kind": "runtime-qualified import/export local specifiers",
-        "matches": 1042
+        "matches": 1045
       },
       {
         "kind": "runtime-qualified dynamic local specifiers",
@@ -19,19 +19,19 @@
       },
       {
         "kind": "local require() calls",
-        "matches": 137
+        "matches": 138
       }
     ],
     "byArea": [
       {
         "area": "src/lab_test",
-        "files": 231,
-        "matches": 1068
+        "files": 232,
+        "matches": 1070
       },
       {
         "area": "src/cli",
         "files": 50,
-        "matches": 213
+        "matches": 215
       },
       {
         "area": "src/core",
@@ -202,7 +202,7 @@
       "src/cli",
       "src/cli/templates"
     ],
-    "totalMatches": 214,
+    "totalMatches": 216,
     "uniqueFiles": 50,
     "byArea": [
       {
@@ -213,7 +213,7 @@
       {
         "area": "src/cli/utils",
         "files": 29,
-        "matches": 84
+        "matches": 86
       },
       {
         "area": "src/cli/other",
@@ -331,6 +331,15 @@
         "firstLine": 7
       },
       {
+        "file": "src/cli/utils/CliSupportCommandRegistration.ts",
+        "area": "src/cli/utils",
+        "matches": 6,
+        "kinds": {
+          "import/export local specifiers": 6
+        },
+        "firstLine": 3
+      },
+      {
         "file": "src/cli/utils/factories/FactoryRegistry.ts",
         "area": "src/cli/utils",
         "matches": 6,
@@ -347,15 +356,6 @@
           "import/export local specifiers": 5
         },
         "firstLine": 1
-      },
-      {
-        "file": "src/cli/commands/dbSeedFresh.ts",
-        "area": "src/cli/commands",
-        "matches": 5,
-        "kinds": {
-          "import/export local specifiers": 5
-        },
-        "firstLine": 2
       }
     ]
   },

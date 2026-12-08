@@ -833,6 +833,7 @@ describe("LTS phase 5 CLI registration / security / utility coverage", () => {
     registerCliSupportCommands(program);
 
     expect(commands.map((entry) => entry.name)).toEqual([
+      "init",
       "cache:clear",
       "cache:stats",
       "factory:status",

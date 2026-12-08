@@ -77,6 +77,8 @@ MONGO_TEST_URI=mongodb://127.0.0.1:27017
 MONGO_TEST_DB=eloquent_app_test
 ```
 
+If `PG_TEST_NAME` and `PG_TEST_DB_NAME` are omitted, PostgreSQL test traffic defaults to the separate `db_test_pg` database; it does not fall back to `PG_NAME` or `PG_DB_NAME`.
+
 ## Mixed-driver runtime example
 
 ```ts
