@@ -6,7 +6,7 @@
       "src",
       "bin"
     ],
-    "totalMatches": 1423,
+    "totalMatches": 1424,
     "uniqueFiles": 328,
     "byKind": [
       {
@@ -19,14 +19,14 @@
       },
       {
         "kind": "local require() calls",
-        "matches": 138
+        "matches": 139
       }
     ],
     "byArea": [
       {
         "area": "src/lab_test",
         "files": 232,
-        "matches": 1070
+        "matches": 1071
       },
       {
         "area": "src/cli",

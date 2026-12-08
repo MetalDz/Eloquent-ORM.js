@@ -814,12 +814,14 @@ describe("LTS phase 5 CLI registration / security / utility coverage", () => {
     const cacheClear = jest.fn();
     const cacheStats = jest.fn();
     const factoryStatus = jest.fn().mockResolvedValue(undefined);
+    const initAiProject = jest.fn().mockResolvedValue(undefined);
     const CLI_COMMAND_CATALOG = [{ Command: "list", Description: "help" }];
 
     jest.doMock("chalk", () => identityChalkMock);
     jest.doMock("../cli/commands/cacheClear", () => ({ cacheClear }));
     jest.doMock("../cli/commands/cacheStats", () => ({ cacheStats }));
     jest.doMock("../cli/commands/factoryStatus", () => ({ factoryStatus }));
+    jest.doMock("../cli/commands/initAi", () => ({ initAiProject }));
     jest.doMock("../cli/utils/CliCommandCatalog", () => ({ CLI_COMMAND_CATALOG }));
 
     let registerCliSupportCommands!: (program: { command(name: string): unknown }) => void;
@@ -842,6 +844,8 @@ describe("LTS phase 5 CLI registration / security / utility coverage", () => {
 
     await requireCommand(commands, "cache:clear")();
     await requireCommand(commands, "cache:stats")();
+    await requireCommand(commands, "init")({ ai: false });
+    await requireCommand(commands, "init")({ ai: true });
     await requireCommand(commands, "factory:status")({
       details: true,
       graph: true,
@@ -851,9 +855,13 @@ describe("LTS phase 5 CLI registration / security / utility coverage", () => {
 
     expect(cacheClear).toHaveBeenCalled();
     expect(cacheStats).toHaveBeenCalled();
+    expect(initAiProject).toHaveBeenCalledTimes(1);
     expect(factoryStatus).toHaveBeenCalledWith({ details: true, graph: true, mongo: true });
     expect(console.log).toHaveBeenCalledWith(expect.stringContaining("Available Commands"));
     expect(console.log).toHaveBeenCalledWith(expect.stringContaining("--test"));
+    expect(console.log).toHaveBeenCalledWith(
+      expect.stringContaining("Use `eloquent init --ai`"),
+    );
     expect(console.table).toHaveBeenCalledWith(CLI_COMMAND_CATALOG);
   });
 

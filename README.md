@@ -71,7 +71,7 @@ To gather project-specific context and generate agent instructions, a project pl
 npx eloquent init --ai
 ```
 
-The wizard detects editable defaults from an existing `package.json`, then shows a review before writing `AGENTS.md`, `plan/PROJECT_PLAN.md`, and `spec/`. It preserves content outside its managed `AGENTS.md` section. Selected drivers are recorded only; the command does not install dependencies or scaffold application source.
+The wizard detects editable defaults from an existing `package.json` (including framework, test, and driver metadata; a TypeScript-only project is identified as Node.js and TypeScript), then shows a review before writing `AGENTS.md`, `plan/PROJECT_PLAN.md`, and `spec/`. It preserves content outside its managed `AGENTS.md` section. Selected drivers are recorded only; the command does not install dependencies or scaffold application source.
 
 ## Prerequisites
 

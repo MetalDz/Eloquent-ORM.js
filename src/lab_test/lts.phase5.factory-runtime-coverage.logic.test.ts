@@ -245,6 +245,20 @@ describe("LTS phase 5 factory runtime coverage", () => {
     );
   });
 
+  test("FactoryRegistry falls back to constructor storage classification", async () => {
+    jest.spyOn(PathMap, "factories").mockReturnValue("virtual-factories");
+    jest.spyOn(fs, "existsSync").mockReturnValue(true);
+    jest.spyOn(fs, "readdirSync").mockReturnValue(["GeoLocationFactory.ts"] as never);
+    jest.spyOn(fs, "readFileSync").mockImplementation(
+      () => 'import { GeoLocation } from "../models/GeoLocation";',
+    );
+    jest.spyOn(tsRuntime, "loadModule").mockReturnValue({ GeoLocationFactory });
+
+    await FactoryRegistry.autoDiscover(false, { storageKind: "mongo" });
+
+    expect(FactoryRegistry.list()).toEqual(["GeoLocationFactory"]);
+  });
+
   test("FactoryRegistry autoDiscover covers targeted skip, import success, and import failure", async () => {
     const warnSpy = jest.spyOn(console, "warn");
     const errorSpy = jest.spyOn(console, "error");

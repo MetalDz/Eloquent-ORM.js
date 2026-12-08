@@ -150,12 +150,15 @@ function detectFramework(dependencies: Set<string>): string {
   }
 
   if (dependencies.has("typescript")) {
+    if (detected.length === 0) {
+      return "Node.js and TypeScript";
+    }
     detected.push("TypeScript");
   }
   if (detected.length > 0) {
     return detected.join(", ");
   }
-  return dependencies.has("typescript") ? "Node.js and TypeScript" : "Node.js";
+  return "Node.js";
 }
 
 function detectUiDesignSystem(dependencies: Set<string>): string {
@@ -416,7 +419,7 @@ function prepareManagedSection(
 
 function normalizeAnswers(
   answers: AiProjectInitAnswers,
-  cwd = process.cwd(),
+  cwd: string,
 ): AiProjectInitAnswers {
   return {
     ...answers,
