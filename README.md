@@ -61,6 +61,10 @@ Database and cache drivers are optional peer dependencies. Install only the adap
 
 You can install more than one driver when using multiple named connections in the same app. The ORM loads a driver when that connection is selected; see the [multi-connection strategy](https://alphaconsultings.mintlify.app/orm/multi-connection-strategy).
 
+Before using database and model CLI commands, set `DB_CONNECTION` to one default driver (`mysql`, `pg`, `sqlite`, or `mongo`). If it is missing, the CLI asks once and saves only `DB_CONNECTION=<choice>` to `.env`; database names, hosts, and credentials remain separate settings. `make:model` uses this default to choose `SqlModel` or `MongoModel`. When the default is SQL and a model should use MongoDB, pass `--mongo`.
+
+SQL identifiers support Unicode letters, digits, and underscores (including names such as `géos`); the ORM still rejects SQL syntax and punctuation in identifiers.
+
 ## AI coding-agent guidance
 
 If an AI coding agent is helping build your application, start with the packaged [AI_GUIDE.md](./AI_GUIDE.md). It summarizes driver selection, model/query conventions, transaction rules, and validation practices for this ORM.

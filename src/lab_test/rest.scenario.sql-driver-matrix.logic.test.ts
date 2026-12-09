@@ -257,7 +257,6 @@ function buildRestApp(runtime: ReturnType<typeof loadScenarioRuntime>) {
 function prepareScenarioArtifacts(driver: DriverCase): void {
   const sharedEnv = {
     ...driver.cliEnv,
-    DB_CONNECTION: driver.testConnection,
   };
 
   const scenarioArgs = [

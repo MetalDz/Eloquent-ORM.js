@@ -83,6 +83,7 @@ The following versions are the current supported and CI-tested prerequisites.
 
 Use one active value in `DB_CONNECTION` and one active value in `DB_TEST_CONNECTION`.
 Do not put multiple connection names in the same env variable.
+Database/model CLI commands prompt for `DB_CONNECTION` when it is missing and save only that selector in `.env`. The selector chooses the generated model storage type: SQL values create `SqlModel`, while `mongo` creates `MongoModel`; `make:model --mongo` overrides a SQL default for one model.
 
 ```env
 # Active runtime selectors

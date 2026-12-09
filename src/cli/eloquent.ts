@@ -26,9 +26,12 @@ import {
   applyCliTestConnectionOverride,
   isCliTestArgv,
   resolveCliRequestedStorageKind,
+  shouldRequireCliDefaultConnection,
   shouldAutoLoadFactoriesForCli,
   type CliBootstrapEnv,
 } from "./utils/CliBootstrapSupport.js";
+import { ensureCliDefaultConnection } from "./utils/CliDefaultConnection.js";
+import { runCliAction } from "./utils/CliActionRuntime.js";
 import { printCliBanner } from "./utils/CliPresentation.js";
 import { registerCliSupportCommands } from "./utils/CliSupportCommandRegistration.js";
 import { registerCliScaffoldCommands } from "./utils/CliScaffoldCommandRegistration.js";
@@ -211,6 +214,12 @@ export async function runCli(
   (env as Record<string, string | undefined>).ELOQUENT_CLI = "true";
 
   installCliLogging(argv, env);
+  if (shouldRequireCliDefaultConnection(argv)) {
+    const connection = await runCliAction(() => ensureCliDefaultConnection(env));
+    if (!connection) {
+      return;
+    }
+  }
   applyCliTestConnectionOverride(argv, env);
   initializeCliTypeScriptRuntime(argv, env);
   void autoLoadCliFactories(argv, env);

@@ -162,8 +162,71 @@ describe("NoSQL Phase 3 CLI parity", () => {
     expect(appModel).toContain('static connectionName = "mongo"');
     expect(testModel).toContain("extends MongoModel");
     expect(testModel).toContain('static connectionName = "mongo_test"');
+  });
+
+  test("make:model infers its base model from DB_CONNECTION while --mongo overrides it", async () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "eloquent-nosql-inferred-model-"));
+    const modelsDir = path.join(root, "models");
+    fs.mkdirSync(modelsDir, { recursive: true });
+
+    jest.spyOn(PathMap, "ensureDirs").mockImplementation(() => undefined);
+    jest.spyOn(PathMap, "models").mockReturnValue(modelsDir);
+    process.env.DB_CONNECTION = "mongo";
+
+    await makeModel("InferredMongo");
+    const mongoModel = fs.readFileSync(path.join(modelsDir, "InferredMongo.ts"), "utf8");
+    expect(mongoModel).toContain("extends MongoModel");
+    expect(mongoModel).toContain('static connectionName = process.env.DB_CONNECTION ?? "mongo"');
+
+    process.env.DB_CONNECTION = "pg";
+    await makeModel("InferredSql");
+    const sqlModel = fs.readFileSync(path.join(modelsDir, "InferredSql.ts"), "utf8");
+    expect(sqlModel).toContain("extends SqlModel");
+    expect(sqlModel).toContain('static connectionName = process.env.DB_CONNECTION ?? "pg"');
+
+    await makeModel("ExplicitMongo", { mongo: true });
+    const explicitMongoModel = fs.readFileSync(
+      path.join(modelsDir, "ExplicitMongo.ts"),
+      "utf8",
+    );
+    expect(explicitMongoModel).toContain("extends MongoModel");
+    expect(explicitMongoModel).toContain('static connectionName = "mongo"');
 
     fs.rmSync(root, { recursive: true, force: true });
+
+    fs.rmSync(root, { recursive: true, force: true });
+  });
+
+  test("make:model falls back to dbConfig.default and unknown connection keys", async () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "eloquent-nosql-default-model-"));
+    const modelsDir = path.join(root, "models");
+    const originalDefault = dbConfig.default;
+    fs.mkdirSync(modelsDir, { recursive: true });
+
+    try {
+      jest.spyOn(PathMap, "ensureDirs").mockImplementation(() => undefined);
+      jest.spyOn(PathMap, "models").mockReturnValue(modelsDir);
+
+      process.env.DB_CONNECTION = "";
+      dbConfig.default = "mongo";
+      await makeModel("DefaultMongo");
+      const defaultModel = fs.readFileSync(path.join(modelsDir, "DefaultMongo.ts"), "utf8");
+      expect(defaultModel).toContain("extends MongoModel");
+
+      process.env.DB_CONNECTION = "custom_driver";
+      await makeModel("UnknownDriver");
+      const customModel = fs.readFileSync(
+        path.join(modelsDir, "UnknownDriver.ts"),
+        "utf8",
+      );
+      expect(customModel).toContain("extends SqlModel");
+      expect(customModel).toContain(
+        'static connectionName = process.env.DB_CONNECTION ?? "custom_driver"',
+      );
+    } finally {
+      dbConfig.default = originalDefault;
+      fs.rmSync(root, { recursive: true, force: true });
+    }
   });
 
   test("make:scenario --test --mongo routes migration/refresh/seed to mongo_test", async () => {

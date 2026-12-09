@@ -4,6 +4,7 @@ import {
   applyCliTestConnectionOverride,
   isCliTestArgv,
   resolveCliRequestedStorageKind,
+  shouldRequireCliDefaultConnection,
   shouldAutoLoadFactoriesForCli,
 } from "../cli/utils/CliBootstrapSupport.js";
 
@@ -56,6 +57,23 @@ describe("ORM hardening phase 1 CLI bootstrap extraction", () => {
     };
     applyCliTestConnectionOverride(["node", "eloquent", "db:seed", "--test"], fallbackEnv);
     expect(fallbackEnv.DB_CONNECTION).toBe("mysql_test");
+
+    const unconfiguredTestEnv = {
+      DB_CONNECTION: undefined,
+      DB_TEST_CONNECTION: undefined,
+    };
+    applyCliTestConnectionOverride(
+      ["node", "eloquent", "db:seed", "--test"],
+      unconfiguredTestEnv,
+    );
+    expect(unconfiguredTestEnv.DB_CONNECTION).toBe("mysql_test");
+
+    expect(
+      resolveCliRequestedStorageKind(
+        ["node", "eloquent", "db:seed", "--test"],
+        { DB_CONNECTION: "pg", DB_TEST_CONNECTION: "" },
+      ),
+    ).toBe("sql");
   });
 
   test("helper keeps requested storage-kind resolution semantics for explicit and env-driven targeting", () => {
@@ -102,6 +120,40 @@ describe("ORM hardening phase 1 CLI bootstrap extraction", () => {
     expect(shouldAutoLoadFactoriesForCli(["node", "eloquent", "demo:scenario"])).toBe(true);
     expect(shouldAutoLoadFactoriesForCli(["node", "eloquent", "make:scenario"])).toBe(true);
     expect(shouldAutoLoadFactoriesForCli(["node", "eloquent", "make:model"])).toBe(false);
+    expect(shouldAutoLoadFactoriesForCli(["node", "eloquent"])).toBe(false);
+  });
+
+  test("database commands require DB_CONNECTION except for help", () => {
+    const commands = [
+      "make:model",
+      "make:migration",
+      "make:seed",
+      "make:scenario",
+      "make:factory",
+      "factory:status",
+      "db:seed",
+      "db:seed:precheck",
+      "db:seed:fresh",
+      "demo:scenario",
+      "migrate:run",
+      "migrate:rollback",
+      "migrate:status",
+      "migrate:fresh",
+      "migrate:reset",
+    ];
+
+    for (const command of commands) {
+      expect(shouldRequireCliDefaultConnection(["node", "eloquent", command])).toBe(true);
+      expect(
+        shouldRequireCliDefaultConnection(["node", "eloquent", command, "--help"]),
+      ).toBe(false);
+      expect(
+        shouldRequireCliDefaultConnection(["node", "eloquent", command, "-h"]),
+      ).toBe(false);
+    }
+
+    expect(shouldRequireCliDefaultConnection(["node", "eloquent"])).toBe(false);
+    expect(shouldRequireCliDefaultConnection(["node", "eloquent", "cache:clear"])).toBe(false);
   });
 
   test("eloquent CLI delegates bootstrap decisions to the extracted helper module", () => {

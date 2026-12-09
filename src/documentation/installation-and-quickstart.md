@@ -75,6 +75,7 @@ The following versions are the current supported and CI-tested prerequisites.
 
 ## Full `.env` Setup
 Use one active value in `DB_CONNECTION` and one active value in `DB_TEST_CONNECTION`. Do not place multiple connection names inside one variable.
+Database/model CLI commands ask for `DB_CONNECTION` if it is missing, then save only the selector in `.env`; database names and credentials are configured separately. The selected default determines whether generated models use `SqlModel` or `MongoModel`. Use `make:model --mongo` to choose MongoDB for an individual model when the default is SQL.
 
 ```env
 # Active runtime selectors

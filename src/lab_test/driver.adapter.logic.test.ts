@@ -166,6 +166,7 @@ describe("DriverAdapter parity", () => {
     expect(() => mysqlAdapter.wrapId("users.name--comment")).toThrow(
       "Unsafe SQL identifier"
     );
+    expect(mysqlAdapter.wrapId("géos")).toBe("`géos`");
     expect(() => createAdapter("mongo", {} as never)).toThrow(
       "Mongo driver does not support SQL adapter APIs."
     );

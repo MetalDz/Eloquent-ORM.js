@@ -16,6 +16,32 @@ const FACTORY_AUTOLOAD_COMMANDS = new Set([
   "make:scenario",
 ]);
 
+const DB_CONNECTION_REQUIRED_COMMANDS = new Set([
+  "make:model",
+  "make:migration",
+  "make:seed",
+  "make:scenario",
+  "make:factory",
+  "factory:status",
+  "db:seed",
+  "db:seed:precheck",
+  "db:seed:fresh",
+  "demo:scenario",
+  "migrate:run",
+  "migrate:rollback",
+  "migrate:status",
+  "migrate:fresh",
+  "migrate:reset",
+]);
+
+export function shouldRequireCliDefaultConnection(argv: string[]): boolean {
+  const command = argv[2];
+  if (!command || !DB_CONNECTION_REQUIRED_COMMANDS.has(command)) {
+    return false;
+  }
+  return !argv.slice(3).some((argument) => argument === "--help" || argument === "-h");
+}
+
 export function isCliTestArgv(argv: string[]): boolean {
   return argv.includes("--test");
 }

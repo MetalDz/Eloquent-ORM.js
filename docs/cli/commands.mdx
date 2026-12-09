@@ -5,6 +5,10 @@ description: Reference for core ORM and scenario CLI commands.
 
 # CLI Commands
 
+Database and model CLI commands require a default `DB_CONNECTION` (`mysql`, `pg`, `sqlite`, or `mongo`). If unset, the CLI prompts once and writes only the selected driver to `.env`; configure the database name and credentials separately. `make:model` uses this default to choose SQL or Mongo model scaffolding, and `--mongo` selects Mongo for an individual model when the default is SQL.
+
+SQL identifiers can contain Unicode letters, digits, and underscores. SQL syntax and punctuation remain disallowed in identifiers.
+
 ## AI project setup
 
 - `init --ai`: detect editable defaults from `package.json`, then guide the user through project name, purpose, main features, framework, architecture, UI design system, test setup, and database/cache drivers. Framework, test, and driver suggestions are inferred from dependency and script metadata; a TypeScript-only project defaults to Node.js and TypeScript. It presents a review before creating or updating the Eloquent-managed `AGENTS.md` section and `plan/PROJECT_PLAN.md`, and creating `spec/`.

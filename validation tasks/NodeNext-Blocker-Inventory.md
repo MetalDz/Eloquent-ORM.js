@@ -10,25 +10,25 @@ Snapshot date: `2026-11-29`
 - template roots scanned: `src/cli`, `src/cli/templates`
 
 ## Direct source migration surface
-- local relative import/require matches in `src` and `bin`: `1424`
-- unique TypeScript files affected: `328`
-- runtime-qualified import/export local specifiers: `1045`
+- local relative import/require matches in `src` and `bin`: `1431`
+- unique TypeScript files affected: `330`
+- runtime-qualified import/export local specifiers: `1050`
 - runtime-qualified dynamic local specifiers: `240`
-- local require() calls: `139`
+- local require() calls: `141`
 
 ## Direct source hotspot breakdown
-- `src/lab_test`: `232 files / 1071 matches`
-- `src/cli`: `50 files / 215 matches`
+- `src/lab_test`: `233 files / 1075 matches`
+- `src/cli`: `51 files / 218 matches`
 - `src/core`: `42 files / 124 matches`
 - `other`: `3 files / 13 matches`
 - `bin`: `1 files / 1 matches`
 
 ## Generator and template emission blockers
-- relative import/require string matches in generator sources and templates: `216`
-- unique generator/template files affected: `50`
+- relative import/require string matches in generator sources and templates: `219`
+- unique generator/template files affected: `51`
 - `src/cli/commands`: `20 files / 118 matches`
-- `src/cli/utils`: `29 files / 86 matches`
-- `src/cli/other`: `1 files / 12 matches`
+- `src/cli/utils`: `30 files / 87 matches`
+- `src/cli/other`: `1 files / 14 matches`
 
 ## Test assertion blockers
 - exact import-string hotspot matches in `src/lab_test`: `19`
@@ -65,9 +65,9 @@ Snapshot date: `2026-11-29`
 - `src/lab_test/branch.coverage.100.phase33.relations-tsruntime.logic.test.ts`: `15 matches`
 - `src/lab_test/lts.phase5.cli-registration-security-utility-coverage.logic.test.ts`: `15 matches`
 - `src/lab_test/lts.phase5.residual-helper-mixin-coverage.logic.test.ts`: `15 matches`
+- `src/cli/eloquent.ts`: `14 matches`
 - `src/lab_test/branch.coverage.100.phase2.logic.test.ts`: `14 matches`
 - `src/lab_test/branch.coverage.100.phase32.cache-query-morph-redactor.logic.test.ts`: `14 matches`
-- `src/lab_test/db.seed.connection.env.logic.test.ts`: `14 matches`
 
 ## What this inventory is for
 - separate direct source imports from generator/template emitters

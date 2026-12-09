@@ -41,6 +41,10 @@ const { migrateRun } = require("../cli/commands/migrateRun.js") as {
   ) => Promise<void>;
 };
 
+const { dbConfig } = require("../config/database.js") as {
+  dbConfig: { connections: { sqlite: { sqlitePath: string } } };
+};
+
 const repoRoot = process.cwd();
 const fixtureRootDir = path.resolve(repoRoot, "src", "__model_migration_sync__");
 const fixtureModelsDir = path.join(fixtureRootDir, "models");
@@ -154,12 +158,15 @@ function migrationFiles(dirPath: string): string[] {
 describe("Model/migration sync guard", () => {
   let originalDbConnection: string | undefined;
   let originalSqlitePath: string | undefined;
+  let originalConfiguredSqlitePath = dbConfig.connections.sqlite.sqlitePath;
 
   beforeAll(() => {
     originalDbConnection = process.env.DB_CONNECTION;
     originalSqlitePath = process.env.SQLITE_PATH;
+    originalConfiguredSqlitePath = dbConfig.connections.sqlite.sqlitePath;
     process.env.DB_CONNECTION = "sqlite";
     process.env.SQLITE_PATH = sqliteDatabasePath;
+    dbConfig.connections.sqlite.sqlitePath = sqliteDatabasePath;
   });
 
   beforeEach(() => {
@@ -204,6 +211,7 @@ describe("Model/migration sync guard", () => {
     } else {
       process.env.SQLITE_PATH = originalSqlitePath;
     }
+    dbConfig.connections.sqlite.sqlitePath = originalConfiguredSqlitePath;
   });
 
   test("fixture app sqlite migrations stay aligned with the generated model set", async () => {

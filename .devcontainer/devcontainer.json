@@ -1,0 +1,35 @@
+{
+	"name": "Eloquent ORM.js",
+	"dockerComposeFile": "../docker-compose.coverage-debug.yml",
+	"service": "coverage-debug",
+	"runServices": [
+		"coverage-debug",
+		"mysql",
+		"postgres",
+		"mongo",
+		"memcached"
+	],
+	"workspaceFolder": "/workspace",
+	"workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind,consistency=cached",
+	"overrideCommand": true,
+	"shutdownAction": "stopCompose",
+	"postCreateCommand": "npm ci",
+	"remoteUser": "node",
+	"features": {
+		"ghcr.io/devcontainers/features/docker-outside-of-docker:1": {},
+		"ghcr.io/devcontainers/features/node:2": {
+			"version": "20"
+		},
+		"ghcr.io/devcontainer-config/features/dot-config:5": {}
+	},
+	"customizations": {
+		"vscode": {
+			"extensions": [
+				"ms-azuretools.vscode-docker"
+			],
+			"settings": {
+				"npm.enableScriptExplorer": true
+			}
+		}
+	}
+}

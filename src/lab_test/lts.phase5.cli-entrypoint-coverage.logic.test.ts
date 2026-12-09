@@ -254,6 +254,7 @@ describe("LTS phase 5 CLI entrypoint coverage", () => {
       applyCliTestConnectionOverride: jest.fn(),
       isCliTestArgv,
       resolveCliRequestedStorageKind,
+      shouldRequireCliDefaultConnection: jest.fn(() => false),
       shouldAutoLoadFactoriesForCli,
     }));
 
@@ -408,6 +409,7 @@ describe("LTS phase 5 CLI entrypoint coverage", () => {
       applyCliTestConnectionOverride,
       isCliTestArgv,
       resolveCliRequestedStorageKind,
+      shouldRequireCliDefaultConnection: jest.fn(() => false),
       shouldAutoLoadFactoriesForCli,
     }));
     jest.doMock("../cli/utils/typescript/TypeScriptCompiler", () => ({
@@ -488,6 +490,7 @@ describe("LTS phase 5 CLI entrypoint coverage", () => {
       applyCliTestConnectionOverride,
       isCliTestArgv,
       resolveCliRequestedStorageKind,
+      shouldRequireCliDefaultConnection: jest.fn(() => false),
       shouldAutoLoadFactoriesForCli,
     }));
     jest.doMock("../cli/utils/typescript/TypeScriptCompiler", () => ({
@@ -524,6 +527,8 @@ describe("LTS phase 5 CLI entrypoint coverage", () => {
     const isCliTestArgv = jest.fn(() => false);
     const resolveCliRequestedStorageKind = jest.fn(() => undefined);
     const shouldAutoLoadFactoriesForCli = jest.fn(() => true);
+    const shouldRequireCliDefaultConnection = jest.fn(() => true);
+    const ensureCliDefaultConnection = jest.fn().mockResolvedValue("pg");
     const ensureRuntime = jest.fn();
     const needsTypeScriptRuntime = jest.fn(() => true);
 
@@ -544,7 +549,11 @@ describe("LTS phase 5 CLI entrypoint coverage", () => {
       applyCliTestConnectionOverride,
       isCliTestArgv,
       resolveCliRequestedStorageKind,
+      shouldRequireCliDefaultConnection,
       shouldAutoLoadFactoriesForCli,
+    }));
+    jest.doMock("../cli/utils/CliDefaultConnection", () => ({
+      ensureCliDefaultConnection,
     }));
     jest.doMock("../cli/utils/typescript/TypeScriptCompiler", () => ({
       TypeScriptCompiler: { ensureRuntime },
@@ -614,7 +623,21 @@ describe("LTS phase 5 CLI entrypoint coverage", () => {
     );
 
     await runCli();
+    expect(shouldRequireCliDefaultConnection).toHaveBeenCalledWith(process.argv);
+    expect(ensureCliDefaultConnection).toHaveBeenCalledWith(process.env);
     expect(applyCliTestConnectionOverride).toHaveBeenCalled();
+
+    applyCliTestConnectionOverride.mockClear();
+    ensureCliDefaultConnection.mockRejectedValueOnce(
+      new Error("DB_CONNECTION is missing"),
+    );
+    try {
+      await runCli();
+      expect(applyCliTestConnectionOverride).not.toHaveBeenCalled();
+      expect(process.exitCode).toBe(1);
+    } finally {
+      process.exitCode = 0;
+    }
   });
 
   test("autoRunCliIfMain covers both main-module and imported-module paths", () => {

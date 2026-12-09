@@ -171,18 +171,25 @@ export async function makeModel(name: string, options: ModelOptions = {}): Promi
   const withMigration = options.withMigration === true;
   const force = options.force === true;
   const attrsFromSchema = options.attrsFromSchema === true;
-  const useMongoModel = options.mongo === true;
+  const configuredConnectionName =
+    process.env.DB_CONNECTION?.trim() || dbConfig.default;
+  const configuredDriver =
+    (dbConfig.connections as Record<string, { driver?: string }>)[
+      configuredConnectionName
+    ]?.driver ?? configuredConnectionName;
+  const explicitMongoModel = options.mongo === true;
+  const useMongoModel = explicitMongoModel || configuredDriver === "mongo";
   const modelName = pascalCase(name);
   const tableName = pluralize(name);
   const mode = isTest ? "TEST" : "DEVELOPMENT";
   const modelBaseClass = useMongoModel ? "MongoModel" : "SqlModel";
-  const defaultConnectionName = useMongoModel
+  const defaultConnectionName = explicitMongoModel
     ? (isTest ? "mongo_test" : "mongo")
-    : "mysql";
-  const connectionExpression = useMongoModel
+    : configuredConnectionName;
+  const connectionExpression = explicitMongoModel
     ? `"${defaultConnectionName}"`
     : `process.env.DB_CONNECTION ?? "${defaultConnectionName}"`;
-  const connectionDescription = useMongoModel
+  const connectionDescription = explicitMongoModel
     ? defaultConnectionName
     : `process.env.DB_CONNECTION ?? "${defaultConnectionName}"`;
   let wroteModel = false;

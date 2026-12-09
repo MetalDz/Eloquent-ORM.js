@@ -70,12 +70,14 @@ export function appAllConnectionsEnv(): NodeJS.ProcessEnv {
 
 export function testMysqlEnv(): NodeJS.ProcessEnv {
   return {
+    DB_CONNECTION: "mysql",
     DB_TEST_CONNECTION: "mysql_test",
   };
 }
 
 export function testPgEnv(): NodeJS.ProcessEnv {
   return {
+    DB_CONNECTION: "pg",
     DB_TEST_CONNECTION: "pg_test",
     PG_TEST_NAME:
       process.env.PG_TEST_NAME || process.env.PG_TEST_DB_NAME || "db_test_pg",
@@ -84,6 +86,7 @@ export function testPgEnv(): NodeJS.ProcessEnv {
 
 export function testSqliteEnv(): NodeJS.ProcessEnv {
   return {
+    DB_CONNECTION: "sqlite",
     DB_TEST_CONNECTION: "sqlite_test",
     SQLITE_TEST_PATH: "./cli.integration.test.sqlite",
   };
@@ -91,6 +94,7 @@ export function testSqliteEnv(): NodeJS.ProcessEnv {
 
 export function testAllConnectionsEnv(): NodeJS.ProcessEnv {
   return {
+    DB_CONNECTION: "mysql",
     DB_TEST_CONNECTION: "mysql_test",
     SQLITE_TEST_PATH: "./cli.integration.test.sqlite",
   };

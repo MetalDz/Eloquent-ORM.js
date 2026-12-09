@@ -33,7 +33,7 @@ function isSqlDriver(driver: string): driver is SqlDriver {
 
 function assertSafeIdentifier(part: string): void {
   if (part === "*") return;
-  if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(part)) {
+  if (!/^[\p{L}_][\p{L}\p{N}_]*$/u.test(part)) {
     throw new Error(`Unsafe SQL identifier: ${part}`);
   }
 }

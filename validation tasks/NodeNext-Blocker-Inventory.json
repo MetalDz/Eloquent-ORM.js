@@ -6,12 +6,12 @@
       "src",
       "bin"
     ],
-    "totalMatches": 1424,
-    "uniqueFiles": 328,
+    "totalMatches": 1431,
+    "uniqueFiles": 330,
     "byKind": [
       {
         "kind": "runtime-qualified import/export local specifiers",
-        "matches": 1045
+        "matches": 1050
       },
       {
         "kind": "runtime-qualified dynamic local specifiers",
@@ -19,19 +19,19 @@
       },
       {
         "kind": "local require() calls",
-        "matches": 139
+        "matches": 141
       }
     ],
     "byArea": [
       {
         "area": "src/lab_test",
-        "files": 232,
-        "matches": 1071
+        "files": 233,
+        "matches": 1075
       },
       {
         "area": "src/cli",
-        "files": 50,
-        "matches": 215
+        "files": 51,
+        "matches": 218
       },
       {
         "area": "src/core",
@@ -167,6 +167,15 @@
         "firstLine": 4
       },
       {
+        "file": "src/cli/eloquent.ts",
+        "area": "src/cli",
+        "matches": 14,
+        "kinds": {
+          "runtime-qualified import/export local specifiers": 14
+        },
+        "firstLine": 14
+      },
+      {
         "file": "src/lab_test/branch.coverage.100.phase2.logic.test.ts",
         "area": "src/lab_test",
         "matches": 14,
@@ -184,16 +193,6 @@
           "runtime-qualified import/export local specifiers": 14
         },
         "firstLine": 1
-      },
-      {
-        "file": "src/lab_test/db.seed.connection.env.logic.test.ts",
-        "area": "src/lab_test",
-        "matches": 14,
-        "kinds": {
-          "local require() calls": 7,
-          "runtime-qualified dynamic local specifiers": 7
-        },
-        "firstLine": 11
       }
     ]
   },
@@ -202,8 +201,8 @@
       "src/cli",
       "src/cli/templates"
     ],
-    "totalMatches": 216,
-    "uniqueFiles": 50,
+    "totalMatches": 219,
+    "uniqueFiles": 51,
     "byArea": [
       {
         "area": "src/cli/commands",
@@ -212,16 +211,25 @@
       },
       {
         "area": "src/cli/utils",
-        "files": 29,
-        "matches": 86
+        "files": 30,
+        "matches": 87
       },
       {
         "area": "src/cli/other",
         "files": 1,
-        "matches": 12
+        "matches": 14
       }
     ],
     "topFiles": [
+      {
+        "file": "src/cli/eloquent.ts",
+        "area": "src/cli/other",
+        "matches": 14,
+        "kinds": {
+          "import/export local specifiers": 14
+        },
+        "firstLine": 14
+      },
       {
         "file": "src/cli/commands/makeScenario.ts",
         "area": "src/cli/commands",
@@ -230,15 +238,6 @@
           "import/export local specifiers": 12
         },
         "firstLine": 4
-      },
-      {
-        "file": "src/cli/eloquent.ts",
-        "area": "src/cli/other",
-        "matches": 12,
-        "kinds": {
-          "import/export local specifiers": 12
-        },
-        "firstLine": 14
       },
       {
         "file": "src/cli/commands/makeModel.ts",
@@ -418,7 +417,7 @@
         "kinds": {
           "exact import-string assertions": 1
         },
-        "firstLine": 110
+        "firstLine": 162
       },
       {
         "file": "src/lab_test/orm.hardening.phase1.cli-production-guards.logic.test.ts",

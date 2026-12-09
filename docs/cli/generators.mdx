@@ -15,6 +15,12 @@ Scaffold generators keep runtime and repository structure consistent.
 4. `make:service`
 5. `make:scenario --mongo` or `--test`
 
+## Default connection and model type
+
+Set one application default in `.env`, for example `DB_CONNECTION=pg` (or `mysql`, `sqlite`, or `mongo`). The first database/model CLI command prompts for the choice and saves only the selector when it is missing; configure database names and credentials separately.
+
+`make:model` selects `SqlModel` for SQL defaults and `MongoModel` when `DB_CONNECTION=mongo`. If the default is SQL but one model should use MongoDB, run `make:model <Name> --mongo`. Explicit migration and runtime connection flags continue to target only the requested command.
+
 ## What each generator produces
 
 ### `make:model`
