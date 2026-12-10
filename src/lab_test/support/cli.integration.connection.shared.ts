@@ -191,7 +191,7 @@ export function registerConnectionFixtureLifecycle(): void {
       "--services",
       "--force",
     ];
-    const scenarioResult = runCli(scenarioArgs, 180000);
+    const scenarioResult = runCli(scenarioArgs, 180000, undefined, appMysqlEnv());
     assertCliSuccess(scenarioResult, scenarioArgs);
 
     if (hasAppMysqlEnv && hasAppModels) {

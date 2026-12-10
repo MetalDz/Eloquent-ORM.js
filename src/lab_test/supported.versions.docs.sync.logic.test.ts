@@ -62,7 +62,7 @@ describe("supported versions docs sync", () => {
             peerDependencies: {
               "better-sqlite3": ">=12.2.0",
               memcached: ">=2.2.2",
-              typescript: ">=5.9.3",
+              typescript: ">=5.9.3 <6",
             },
             dependencies: {
               "better-sqlite3": "13.0.0",
@@ -128,7 +128,7 @@ describe("supported versions docs sync", () => {
       expect(updatedReadme).toContain("| MySQL | `8.4` |");
       expect(updatedReadme).toContain("| PostgreSQL | `17` |");
       expect(updatedReadme).toContain("| MongoDB | `8` |");
-      expect(updatedReadme).toContain("| TypeScript | `>=5.9.3` |");
+      expect(updatedReadme).toContain("| TypeScript | `>=5.9.3 <6` |");
       expect(updatedReadme).toContain("better-sqlite3 >=12.2.0");
       expect(updatedReadme).toContain("1.6.22 server, client package >=2.2.2");
       const updatedInstallation = fs.readFileSync(

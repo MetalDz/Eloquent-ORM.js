@@ -42,7 +42,7 @@ The following versions are the current supported and CI-tested prerequisites.
 | Component | Supported / tested version |
 | --- | --- |
 | Node.js | `^20 || ^22 || ^24 || >=26` |
-| TypeScript | `>=5.9.3` |
+| TypeScript | `>=5.9.3 <6` |
 | MySQL | `8.0` |
 | PostgreSQL | `16` |
 | MongoDB | `7` |

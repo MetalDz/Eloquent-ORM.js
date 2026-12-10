@@ -35,14 +35,24 @@ const env = {
 fs.mkdirSync(env.APPDATA, { recursive: true });
 fs.mkdirSync(env.LOCALAPPDATA, { recursive: true });
 
-const mintlifyBin = path.join(
+const mintlifyPackagePath = path.join(
   repoRoot,
   "node_modules",
   "@mintlify",
   "cli",
-  "bin",
-  "index.js",
+  "package.json",
 );
+const mintlifyPackage = JSON.parse(fs.readFileSync(mintlifyPackagePath, "utf8"));
+const mintlifyBinEntry =
+  typeof mintlifyPackage.bin === "string"
+    ? mintlifyPackage.bin
+    : mintlifyPackage.bin?.mintlify;
+
+if (typeof mintlifyBinEntry !== "string" || mintlifyBinEntry.length === 0) {
+  throw new Error("@mintlify/cli does not define a mintlify executable.");
+}
+
+const mintlifyBin = path.resolve(path.dirname(mintlifyPackagePath), mintlifyBinEntry);
 
 function formatZodIssues(label, issues) {
   const lines = issues.map((issue) => {

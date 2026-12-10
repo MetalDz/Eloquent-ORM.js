@@ -27,7 +27,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - name: Install dependencies
@@ -48,7 +48,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - name: Install dependencies
@@ -69,7 +69,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - name: Install dependencies
@@ -96,6 +96,7 @@ jobs:
           --health-timeout=5s
           --health-retries=10
     env:
+      DB_CONNECTION: mysql
       DB_HOST: 127.0.0.1
       DB_USER: root
       DB_PASSWORD: root
@@ -114,7 +115,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - name: Install dependencies
@@ -164,7 +165,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - name: Install dependencies
@@ -196,6 +197,7 @@ jobs:
           --health-timeout=5s
           --health-retries=10
     env:
+      DB_CONNECTION: mysql
       DB_HOST: 127.0.0.1
       DB_USER: root
       DB_PASSWORD: root
@@ -214,7 +216,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - name: Install dependencies
@@ -268,6 +270,7 @@ jobs:
           --health-timeout=5s
           --health-retries=10
     env:
+      DB_CONNECTION: sqlite
       ELOQUENT_PACK_SMOKE_ENABLE_MONGO_RUNTIME: "1"
       MONGO_URI: mongodb://127.0.0.1:27017/eloquent_pack_smoke
       MONGO_TEST_URI: mongodb://127.0.0.1:27017/eloquent_pack_smoke_test
@@ -281,7 +284,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - name: Install dependencies
@@ -309,7 +312,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - name: Install dependencies
@@ -331,7 +334,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - name: Install dependencies
@@ -342,9 +345,11 @@ jobs:
 
   package-smoke-windows:
     name: Package Smoke (Windows Tarball)
-    runs-on: windows-latest
+    runs-on: windows-2022
     timeout-minutes: 20
     needs: [typecheck, typecheck-nodenext, build]
+    env:
+      DB_CONNECTION: sqlite
 
     steps:
       - name: Checkout
@@ -353,7 +358,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - name: Install dependencies
@@ -378,7 +383,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - name: Install dependencies
@@ -410,7 +415,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - name: Ensure lockfile exists
@@ -465,6 +470,7 @@ jobs:
           --health-timeout=5s
           --health-retries=10
     env:
+      DB_CONNECTION: ${{ matrix.driver }}
       DB_TEST_CONNECTION: ${{ matrix.test_connection }}
       DB_TEST_HOST: 127.0.0.1
       DB_TEST_USER: root
@@ -485,7 +491,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - name: Install dependencies

@@ -325,17 +325,35 @@ function createSampleApp(stagedTarballPath, label) {
   const tarballName = path.basename(stagedTarballPath);
   const localTarballPath = path.join(dir, tarballName);
   fs.copyFileSync(stagedTarballPath, localTarballPath);
+  const optionalPeerPackages = Object.entries(packageMeta.peerDependenciesMeta || {})
+    .filter(([, metadata]) => metadata.optional)
+    .map(
+      ([name]) =>
+        `${name}@${packageMeta.devDependencies[name] || packageMeta.peerDependencies[name]}`
+    );
   const uniqueMongoTestDb = `eloquent_pack_smoke_${sanitizePathSegment(label)}_${Date.now()}_${Math.floor(
     Math.random() * 10000
   )}`;
 
   assertSuccess("npm init", runNpm(["init", "-y"], { cwd: dir }));
-  assertSuccess("npm install tarball", runNpm(["install", `./${tarballName}`], { cwd: dir }));
+  assertSuccess(
+    "npm install tarball",
+    runNpm(
+      [
+        "install",
+        `./${tarballName}`,
+        `@types/node@${packageMeta.devDependencies["@types/node"]}`,
+        ...optionalPeerPackages,
+      ],
+      { cwd: dir }
+    )
+  );
 
   return {
     dir,
     env: {
       ...process.env,
+      DB_CONNECTION: "sqlite",
       DB_TEST_CONNECTION: "sqlite_test",
       SQLITE_TEST_PATH: path.join(dir, "data.test.sqlite"),
       MONGO_TEST_DB: uniqueMongoTestDb,
