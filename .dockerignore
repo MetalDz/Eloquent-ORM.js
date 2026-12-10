@@ -4,6 +4,15 @@ dist
 .git
 tmp
 *.log
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite-*
+*.db
+.coverage-tmp
+.npm-pack-smoke-cache
+.mintlify
 .mintlify-home
 .npm-cache
 .cache-phase32
@@ -15,7 +24,6 @@ tmp
 *.sublime-workspace
 *.swp
 *.swo
-docker
 custom-cache-dir
 coverage
 dist

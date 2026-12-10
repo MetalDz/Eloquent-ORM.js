@@ -1,2 +1,3 @@
-// CLI entrypoint for ts-node (development)
-import "../src/cli/eloquent.js";
+import { runCli } from "../src/cli/eloquent.js";
+
+void runCli();

@@ -246,6 +246,10 @@ function runCli(sampleDir, args, env) {
   assertFileExists(binPath);
   assertFileExists(cliEntry);
 
+  if (process.platform !== "win32") {
+    return run(binPath, args, { cwd: sampleDir, env });
+  }
+
   return run(nodeCmd, [cliEntry, ...args], { cwd: sampleDir, env });
 }
 

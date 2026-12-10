@@ -13,14 +13,10 @@
 	"workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind,consistency=cached",
 	"overrideCommand": true,
 	"shutdownAction": "stopCompose",
-	"postCreateCommand": "npm ci",
-	"remoteUser": "node",
+	"postCreateCommand": "npm ci && npm run build",
+	"remoteUser": "root",
 	"features": {
-		"ghcr.io/devcontainers/features/docker-outside-of-docker:1": {},
-		"ghcr.io/devcontainers/features/node:2": {
-			"version": "20"
-		},
-		"ghcr.io/devcontainer-config/features/dot-config:5": {}
+		"ghcr.io/devcontainers/features/docker-outside-of-docker:1": {}
 	},
 	"customizations": {
 		"vscode": {
