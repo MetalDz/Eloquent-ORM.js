@@ -21,7 +21,7 @@ describe("CI workflow hardening alignment", () => {
       "MONGO_TEST_URI: mongodb://127.0.0.1:27017/eloquent_pack_smoke_test",
       "package-smoke-windows:",
       "name: Package Smoke (Windows Tarball)",
-      "runs-on: windows-latest",
+      "runs-on: windows-2022",
       "needs: [typecheck, typecheck-nodenext, build]",
       "nosql-regression:",
       "src/lab_test/nosql.phase8.demo-and-factory-status.logic.test.ts",

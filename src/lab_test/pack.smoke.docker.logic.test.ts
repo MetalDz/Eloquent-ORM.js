@@ -18,12 +18,14 @@ describe("Pack smoke Docker runner", () => {
     expect(plan).toContain("npm run test:pack-smoke:docker");
   });
 
-  test("Dockerfile.pack-smoke builds the repo and runs pack-smoke by default", () => {
+ test("Dockerfile.pack-smoke builds the repo and runs pack-smoke by default", () => {
     const dockerfile = fs.readFileSync(dockerfilePath, "utf8");
 
-    expect(dockerfile).toContain("FROM node:20-bookworm");
+    expect(dockerfile).toContain("FROM node:22-bookworm-slim");
     expect(dockerfile).toContain("COPY package*.json ./");
-    expect(dockerfile).toContain("RUN npm ci");
+    expect(dockerfile).toContain(
+      "RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund"
+    );
     expect(dockerfile).toContain("COPY . .");
     expect(dockerfile).toContain('CMD ["npm", "run", "test:pack-smoke"]');
   });

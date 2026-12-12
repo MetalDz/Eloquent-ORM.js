@@ -60,7 +60,7 @@ describe("CI release qualification gates", () => {
       /critical-stability:\s+name:\s+Critical Stability Re-runs \(MySQL\)\s+runs-on:\s+ubuntu-latest\s+timeout-minutes:\s+25/s
     );
     expect(workflow).toMatch(
-      /package-smoke-windows:\s+name:\s+Package Smoke \(Windows Tarball\)\s+runs-on:\s+windows-latest/s
+      /package-smoke-windows:\s+name:\s+Package Smoke \(Windows Tarball\)\s+runs-on:\s+windows-2022/s
     );
     expect(workflow).toMatch(
       /- name:\s+Repeat critical suites\s+timeout-minutes:\s+15/s

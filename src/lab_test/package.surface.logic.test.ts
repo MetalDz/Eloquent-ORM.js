@@ -46,8 +46,8 @@ describe("Package surface hardening", () => {
     );
     expect(pkg.dependencies?.eloquentjs).toBeUndefined();
     expect(pkg.dependencies?.["ts-node"]).toBeDefined();
-    expect(pkg.peerDependencies?.typescript).toBeDefined();
-    expect(pkg.devDependencies?.typescript).toBe(pkg.peerDependencies?.typescript);
+    expect(pkg.peerDependencies?.typescript).toBe(">=5.9.3 <6");
+    expect(pkg.devDependencies?.typescript).toBe("^5.9.3");
     for (const driver of ["better-sqlite3", "memcached", "mongodb", "mysql2", "pg"]) {
       expect(pkg.peerDependencies?.[driver]).toBeDefined();
       expect(pkg.peerDependenciesMeta?.[driver]?.optional).toBe(true);
