@@ -1,6 +1,6 @@
 # Package Update Summary
 
-Version: `1.3.0`
+Version: `1.4.0`
 
 The latest-release headline and exact changes in this file are synchronized from the newest `CHANGELOG.md` release entry. The release workflow and `npm run docs:sync-package-metadata` propagate them to the README and latest-release docs page.
 
@@ -16,24 +16,30 @@ npm run docs:sync-package-metadata
 
 <!-- release-lineup:start -->
 Latest Release:
-- `v1.3.0 latest`
+- `v1.4.0 latest`
 
 Old Release:
-- `v1.2.0`
+- `v1.3.0`
 <!-- release-lineup:end -->
 
 ## Latest Release Headline
 
 <!-- latest-package-headline:start -->
-- Add transaction-scoped ORM helpers and SQL lock support.
+- Implemented the CI and packaging fixes. The application’s runtime defaults were not changed, and better-sqlite3 remains ^13.2.0. (plus 2 more documented changes).
 <!-- latest-package-headline:end -->
 
 ## Latest Release Summary
 
 <!-- latest-package-update:start -->
+### Bug Fixes
+
+* Implemented the CI and packaging fixes. The application’s runtime defaults were not changed, and better-sqlite3 remains ^13.2.0. ([c5a3380](https://github.com/MetalDz/Eloquent-ORM.js/commit/c5a33808c1bb38d8532ae737c8889c4b511e1a2c))
+* The CLI has a shebang, but the build emitted dist/cli/eloquent.js without execute permission (644). npm’s eloquent symlink therefore failed with Permission denied. ([2e445e9](https://github.com/MetalDz/Eloquent-ORM.js/commit/2e445e98ba6d4bff39941bb7b0489e0453c42a00))
+
+
 ### Features
 
-* add transaction-scoped ORM helpers and SQL lock support ([f743ef6](https://github.com/MetalDz/Eloquent-ORM.js/commit/f743ef6d4b76e24dd3ec4fe56525e7b6593f5a58))
+* add AI-assisted init and database selection ([a2f75d7](https://github.com/MetalDz/Eloquent-ORM.js/commit/a2f75d7485a85213020cc3ed11fe6d426dde81e1))
 <!-- latest-package-update:end -->
 
 ## Package Dependency Security Audit - 2026-12-06
@@ -49,11 +55,11 @@ Old Release:
 <!-- package-quick-info:start -->
 Quick info:
 - Package: `@alpha.consultings/eloquent-orm.js`
-- Version: `v1.3.0`
-- Latest release: `v1.3.0 latest`
-- What's new: [Add transaction-scoped ORM helpers and SQL lock support.](https://alphaconsultings.mintlify.app/release/latest-release-summary)
-- Old release: `v1.2.0`
-- Latest update: Add transaction-scoped ORM helpers and SQL lock support
+- Version: `v1.4.0`
+- Latest release: `v1.4.0 latest`
+- What's new: [Implemented the CI and packaging fixes. The application’s runtime defaults were not changed, and better-sqlite3 remains ^13.2.0. (plus 2 more documented changes).](https://alphaconsultings.mintlify.app/release/latest-release-summary)
+- Old release: `v1.3.0`
+- Latest update: Implemented the CI and packaging fixes. The application’s runtime defaults were not changed, and better-sqlite3 remains ^13.2.0.; The CLI has a shebang, but the build emitted dist/cli/eloquent.js without execute permission (644). npm’s eloquent symlink therefore failed with Permission denied.; Add AI-assisted init and database selection
 - Official docs: https://alphaconsultings.mintlify.app
 - Quick start: https://alphaconsultings.mintlify.app/getting-started/quick-start
 - Release history: https://alphaconsultings.mintlify.app/release/history

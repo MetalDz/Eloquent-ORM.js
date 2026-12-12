@@ -20,11 +20,11 @@ Laravel-inspired ORM and CLI for Node.js and TypeScript, with SQL and MongoDB ru
 <!-- package-quick-info:start -->
 Quick info:
 - Package: `@alpha.consultings/eloquent-orm.js`
-- Version: `v1.3.0`
-- Latest release: `v1.3.0 latest`
-- What's new: [Add transaction-scoped ORM helpers and SQL lock support.](https://alphaconsultings.mintlify.app/release/latest-release-summary)
-- Old release: `v1.2.0`
-- Latest update: Add transaction-scoped ORM helpers and SQL lock support
+- Version: `v1.4.0`
+- Latest release: `v1.4.0 latest`
+- What's new: [Implemented the CI and packaging fixes. The application’s runtime defaults were not changed, and better-sqlite3 remains ^13.2.0. (plus 2 more documented changes).](https://alphaconsultings.mintlify.app/release/latest-release-summary)
+- Old release: `v1.3.0`
+- Latest update: Implemented the CI and packaging fixes. The application’s runtime defaults were not changed, and better-sqlite3 remains ^13.2.0.; The CLI has a shebang, but the build emitted dist/cli/eloquent.js without execute permission (644). npm’s eloquent symlink therefore failed with Permission denied.; Add AI-assisted init and database selection
 - Official docs: https://alphaconsultings.mintlify.app
 - Quick start: https://alphaconsultings.mintlify.app/getting-started/quick-start
 - Release history: https://alphaconsultings.mintlify.app/release/history

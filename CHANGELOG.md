@@ -1,3 +1,16 @@
+# [1.4.0](https://github.com/MetalDz/Eloquent-ORM.js/compare/v1.3.0...v1.4.0) (2026-12-12)
+
+
+### Bug Fixes
+
+* Implemented the CI and packaging fixes. The application’s runtime defaults were not changed, and better-sqlite3 remains ^13.2.0. ([c5a3380](https://github.com/MetalDz/Eloquent-ORM.js/commit/c5a33808c1bb38d8532ae737c8889c4b511e1a2c))
+* The CLI has a shebang, but the build emitted dist/cli/eloquent.js without execute permission (644). npm’s eloquent symlink therefore failed with Permission denied. ([2e445e9](https://github.com/MetalDz/Eloquent-ORM.js/commit/2e445e98ba6d4bff39941bb7b0489e0453c42a00))
+
+
+### Features
+
+* add AI-assisted init and database selection ([a2f75d7](https://github.com/MetalDz/Eloquent-ORM.js/commit/a2f75d7485a85213020cc3ed11fe6d426dde81e1))
+
 # [1.3.0](https://github.com/MetalDz/Eloquent-ORM.js/compare/v1.2.0...v1.3.0) (2026-04-12)
 
 
