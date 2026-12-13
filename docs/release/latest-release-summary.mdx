@@ -29,6 +29,13 @@ Use this page as the stable official-docs URL for the latest package update deta
 * add AI-assisted init and database selection ([a2f75d7](https://github.com/MetalDz/Eloquent-ORM.js/commit/a2f75d7485a85213020cc3ed11fe6d426dde81e1))
 {/* latest-package-update:end */}
 
+## Package architecture highlights
+
+- **Clean runtime footprint (6 dependencies):** Only lightweight, purposeful runtime packages (`@faker-js/faker`, `chalk`, `commander`, `dotenv`, `figlet`, `ts-node`) are installed when running `npm install @alpha.consultings/eloquent-orm.js`.
+- **Optional drivers properly isolated:** All database and cache adapters (`mysql2`, `pg`, `mongodb`, `better-sqlite3`, `memcached`) are optional peer dependencies—install only the driver your application uses.
+- **Built-in TypeScript support:** Ships with bundled `.d.ts` type definitions (`dist/index.d.ts`) and dual CJS/ESM exports out of the box.
+
+
 ## Package dependency security audit - 2026-12-06
 
 - `npm audit --omit=dev` reports `0` vulnerabilities in the package's production dependency tree across all severities.

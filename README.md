@@ -9,6 +9,8 @@
 [![license](https://img.shields.io/npm/l/@alpha.consultings/eloquent-orm.js?label=license)](https://github.com/MetalDz/Eloquent-ORM.js/blob/ai_master/LICENSE)
 [![docs](https://img.shields.io/badge/docs-official-blue)](https://alphaconsultings.mintlify.app/)
 [![Socket Badge](https://badge.socket.dev/npm/package/@alpha.consultings/eloquent-orm.js)](https://socket.dev/npm/package/@alpha.consultings/eloquent-orm.js)
+[![GitHub stars](https://shields.io)](https://github.com/MetalDz/Eloquent-ORM.js)
+[![GitHub followers](https://shields.io)](https://github.com/MetalDz)
 
 **Package landing page:** [Interactive ORM examples](https://metaldz.github.io/Eloquent-ORM.js/)
 
@@ -22,7 +24,7 @@ Quick info:
 - Package: `@alpha.consultings/eloquent-orm.js`
 - Version: `v1.4.0`
 - Latest release: `v1.4.0 latest`
-- What's new: [Implemented the CI and packaging fixes. The application’s runtime defaults were not changed, and better-sqlite3 remains ^13.2.0. (plus 2 more documented changes).](https://alphaconsultings.mintlify.app/release/latest-release-summary)
+- **What's new:**: [Implemented the CI and packaging fixes. The application’s runtime defaults were not changed, and better-sqlite3 remains ^13.2.0. (plus 2 more documented changes).](https://alphaconsultings.mintlify.app/release/latest-release-summary)
 - Old release: `v1.3.0`
 - Latest update: Implemented the CI and packaging fixes. The application’s runtime defaults were not changed, and better-sqlite3 remains ^13.2.0.; The CLI has a shebang, but the build emitted dist/cli/eloquent.js without execute permission (644). npm’s eloquent symlink therefore failed with Permission denied.; Add AI-assisted init and database selection
 - Official docs: https://alphaconsultings.mintlify.app
@@ -39,15 +41,23 @@ Quick info:
 - Migration and seed pipelines across App & test/CLI environments.
 - Built-in cache manager and cache-clearing utilities.
 - Relationship support (`belongsTo`,`HasOne`, `hasMany`, `belongsToMany`, `morphTo`, `morphOne`, `morphMany`).
-- Mixin support (`CastsMixin`, `EagerLoadingMixin`, `HooksMixin`, `MorphableMixin`, `MorphableMixin`, `PivotHelperMixin`, `QueryCacheMixin`, `ScopeMixin`, `SerializeMixin`, `SoftDeletesMixin`)
+- Mixin support (`CastsMixin`, `EagerLoadingMixin`, `HooksMixin`, `MorphableMixin`, `PivotHelperMixin`, `QueryCacheMixin`, `ScopeMixin`, `SerializeMixin`, `SoftDeletesMixin`)
 - Native runtime transactions and locking (useTransaction(tx))
 - Built-in Safe finder and query chain
+
 
 ## Install
 
 ```bash
 npm install @alpha.consultings/eloquent-orm.js
 ```
+
+## Package architecture highlights
+
+- **Clean runtime footprint (6 dependencies):** Only lightweight, purposeful runtime packages (`@faker-js/faker`, `chalk`, `commander`, `dotenv`, `figlet`, `ts-node`) are installed when running `npm install @alpha.consultings/eloquent-orm.js`.
+- **Optional drivers properly isolated:** All database and cache adapters (`mysql2`, `pg`, `mongodb`, `better-sqlite3`, `memcached`) are optional peer dependencies—install only the driver your application uses.
+- **Built-in TypeScript support:** Ships with bundled `.d.ts` type definitions (`dist/index.d.ts`) and dual CJS/ESM exports out of the box.
+
 
 Database and cache drivers are optional peer dependencies. Install only the adapters used by your application:
 
