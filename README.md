@@ -9,9 +9,8 @@
 [![license](https://img.shields.io/npm/l/@alpha.consultings/eloquent-orm.js?label=license)](https://github.com/MetalDz/Eloquent-ORM.js/blob/ai_master/LICENSE)
 [![docs](https://img.shields.io/badge/docs-official-blue)](https://alphaconsultings.mintlify.app/)
 [![Socket Badge](https://badge.socket.dev/npm/package/@alpha.consultings/eloquent-orm.js)](https://socket.dev/npm/package/@alpha.consultings/eloquent-orm.js)
-[![GitHub stars](https://shields.io)](https://github.com/MetalDz/Eloquent-ORM.js)
-[![GitHub followers](https://shields.io)](https://github.com/MetalDz)
-[![codecov](https://codecov.io)](https://codecov.io)
+[![GitHub stars](https://shields.io)](https://img.shields.io/github/stars/MetalDz/Eloquent-ORM.js?style=flat&label=stars)
+[![codecov](https://codecov.io/gh/MetalDz/Eloquent-ORM.js/graph/badge.svg?token=VYEZZUS44X)](https://codecov.io/gh/MetalDz/Eloquent-ORM.js)
 
 
 **Package landing page:** [Interactive ORM examples](https://metaldz.github.io/Eloquent-ORM.js/)
