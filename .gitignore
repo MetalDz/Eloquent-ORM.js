@@ -26,3 +26,4 @@ yarn-error.log
 *.tar.bz2
 .npm-cache
 to-do.md
+reports/

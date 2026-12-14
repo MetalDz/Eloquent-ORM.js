@@ -5,11 +5,9 @@
 [![total downloads](https://img.shields.io/npm/dt/@alpha.consultings/eloquent-orm.js?label=total%20downloads)](https://www.npmjs.com/package/@alpha.consultings/eloquent-orm.js)
 [![node](https://img.shields.io/node/v/@alpha.consultings/eloquent-orm.js?label=node)](https://www.npmjs.com/package/@alpha.consultings/eloquent-orm.js)
 [![ci](https://img.shields.io/github/actions/workflow/status/MetalDz/Eloquent-ORM.js/ci.yml?branch=ai_master&label=ci)](https://github.com/MetalDz/Eloquent-ORM.js/actions/workflows/ci.yml)
-[![manuel coverage](https://img.shields.io/badge/coverage-100%25-brightgreen)](https://github.com/MetalDz/Eloquent-ORM.js)
 [![license](https://img.shields.io/npm/l/@alpha.consultings/eloquent-orm.js?label=license)](https://github.com/MetalDz/Eloquent-ORM.js/blob/ai_master/LICENSE)
 [![docs](https://img.shields.io/badge/docs-official-blue)](https://alphaconsultings.mintlify.app/)
 [![Socket Badge](https://badge.socket.dev/npm/package/@alpha.consultings/eloquent-orm.js)](https://socket.dev/npm/package/@alpha.consultings/eloquent-orm.js)
-[![GitHub stars](https://shields.io)](https://github.com/MetalDz/Eloquent-ORM.js/stargazers)
 [![codecov](https://codecov.io/gh/MetalDz/Eloquent-ORM.js/branch/ai_master/graph/badge.svg?token=VYEZZUS44X)](https://codecov.io/gh/MetalDz/Eloquent-ORM.js)
 
 
@@ -25,7 +23,7 @@ Quick info:
 - Package: `@alpha.consultings/eloquent-orm.js`
 - Version: `v1.4.0`
 - Latest release: `v1.4.0 latest`
-- **What's new:**: [Implemented the CI and packaging fixes. The application’s runtime defaults were not changed, and better-sqlite3 remains ^13.2.0. (plus 2 more documented changes).](https://alphaconsultings.mintlify.app/release/latest-release-summary)
+- What's new: [Implemented the CI and packaging fixes. The application’s runtime defaults were not changed, and better-sqlite3 remains ^13.2.0. (plus 2 more documented changes).](https://alphaconsultings.mintlify.app/release/latest-release-summary)
 - Old release: `v1.3.0`
 - Latest update: Implemented the CI and packaging fixes. The application’s runtime defaults were not changed, and better-sqlite3 remains ^13.2.0.; The CLI has a shebang, but the build emitted dist/cli/eloquent.js without execute permission (644). npm’s eloquent symlink therefore failed with Permission denied.; Add AI-assisted init and database selection
 - Official docs: https://alphaconsultings.mintlify.app

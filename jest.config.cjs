@@ -20,7 +20,17 @@ module.exports = {
   ],
   coveragePathIgnorePatterns: ["<rootDir>/dist/"],
   clearMocks: true,
-  coverageReporters: ["text-summary", "json-summary"],
+  coverageReporters: ["text-summary", "json-summary", "lcov"],
+  reporters: [
+    "default",
+    [
+      "jest-junit",
+      {
+        outputDirectory: "reports",
+        outputName: "junit.xml",
+      },
+    ],
+  ],
   coverageThreshold: {
     global: {
       lines: 100,
@@ -30,4 +40,3 @@ module.exports = {
     },
   },
 };
-
