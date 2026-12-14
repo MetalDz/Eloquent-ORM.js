@@ -54,9 +54,7 @@ services:
       context: .
       dockerfile: Dockerfile.coverage-debug
     working_dir: /workspace
-    volumes:
-      - ./coverage:/workspace/coverage
-      - ./reports:/workspace/reports
+    
     depends_on:
       mysql:
         condition: service_healthy
