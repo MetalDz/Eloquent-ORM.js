@@ -386,8 +386,7 @@ Start with:
 
 ## Test Coverage
 
-[![Codecov Sunburst](https://codecov.io)](https://codecov.io/gh/MetalDz/Eloquent-ORM.js/graphs/sunburst.svg?token=VYEZZUS44X)
-
+[![Codecov Sunburst](https://codecov.io/gh/MetalDz/Eloquent-ORM.js/graphs/sunburst.svg?token=VYEZZUS44X)](https://codecov.io)
 
 ## Security / Runtime Behavior
 
