@@ -5,12 +5,12 @@
 [![total downloads](https://img.shields.io/npm/dt/@alpha.consultings/eloquent-orm.js?label=total%20downloads)](https://www.npmjs.com/package/@alpha.consultings/eloquent-orm.js)
 [![node](https://img.shields.io/node/v/@alpha.consultings/eloquent-orm.js?label=node)](https://www.npmjs.com/package/@alpha.consultings/eloquent-orm.js)
 [![ci](https://img.shields.io/github/actions/workflow/status/MetalDz/Eloquent-ORM.js/ci.yml?branch=ai_master&label=ci)](https://github.com/MetalDz/Eloquent-ORM.js/actions/workflows/ci.yml)
-[![coverage](https://img.shields.io/badge/coverage-100%25-brightgreen)](https://github.com/MetalDz/Eloquent-ORM.js)
+[![manuel coverage](https://img.shields.io/badge/coverage-100%25-brightgreen)](https://github.com/MetalDz/Eloquent-ORM.js)
 [![license](https://img.shields.io/npm/l/@alpha.consultings/eloquent-orm.js?label=license)](https://github.com/MetalDz/Eloquent-ORM.js/blob/ai_master/LICENSE)
 [![docs](https://img.shields.io/badge/docs-official-blue)](https://alphaconsultings.mintlify.app/)
 [![Socket Badge](https://badge.socket.dev/npm/package/@alpha.consultings/eloquent-orm.js)](https://socket.dev/npm/package/@alpha.consultings/eloquent-orm.js)
-[![GitHub stars](https://shields.io)](https://img.shields.io/github/stars/MetalDz/Eloquent-ORM.js?style=flat&label=stars)
-[![codecov](https://codecov.io/gh/MetalDz/Eloquent-ORM.js/graph/badge.svg?token=VYEZZUS44X)](https://codecov.io/gh/MetalDz/Eloquent-ORM.js)
+[![GitHub stars](https://shields.io)](https://github.com/MetalDz/Eloquent-ORM.js/stargazers)
+[![codecov](https://codecov.io/gh/MetalDz/Eloquent-ORM.js/branch/ai_master/graph/badge.svg?token=VYEZZUS44X)](https://codecov.io/gh/MetalDz/Eloquent-ORM.js)
 
 
 **Package landing page:** [Interactive ORM examples](https://metaldz.github.io/Eloquent-ORM.js/)
@@ -33,6 +33,7 @@ Quick info:
 - Release history: https://alphaconsultings.mintlify.app/release/history
 - Latest release notes: [PACKAGE-UPDATE-SUMMARY.md](./PACKAGE-UPDATE-SUMMARY.md)
 <!-- package-quick-info:end -->
+
 
 ## What this package gives you
 
@@ -381,6 +382,12 @@ Start with:
 - Full TypeScript source remains available in the GitHub repository for collaboration, source review, and deeper debugging.
 - Official docs: https://alphaconsultings.mintlify.app/
 - GitHub source: https://github.com/MetalDz/Eloquent-ORM.js
+
+
+## Test Coverage
+
+[![Codecov Sunburst](https://codecov.io)](https://codecov.io/gh/MetalDz/Eloquent-ORM.js/graphs/sunburst.svg?token=VYEZZUS44X)
+
 
 ## Security / Runtime Behavior
 
