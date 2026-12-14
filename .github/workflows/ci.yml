@@ -179,6 +179,13 @@ jobs:
           DOTENV_CONFIG_QUIET: "true"
         run: npm run test:coverage:docker
 
+      - name: Upload coverage reports to Codecov
+        uses: codecov/codecov-action@v5
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: ./coverage/lcov.info
+          fail_ci_if_error: false
+
   critical-stability:
     name: Critical Stability Re-runs (MySQL)
     runs-on: ubuntu-latest
@@ -298,6 +305,7 @@ jobs:
 
       - name: Run tarball smoke
         run: npm run test:pack-smoke
+      
 
   docs-lint:
     name: Docs Lint

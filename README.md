@@ -11,12 +11,14 @@
 [![Socket Badge](https://badge.socket.dev/npm/package/@alpha.consultings/eloquent-orm.js)](https://socket.dev/npm/package/@alpha.consultings/eloquent-orm.js)
 [![GitHub stars](https://shields.io)](https://github.com/MetalDz/Eloquent-ORM.js)
 [![GitHub followers](https://shields.io)](https://github.com/MetalDz)
+[![codecov](https://codecov.io)](https://codecov.io)
+
 
 **Package landing page:** [Interactive ORM examples](https://metaldz.github.io/Eloquent-ORM.js/)
 
 Run it locally with `npm run site:dev` (default: `http://127.0.0.1:4173`; stop with `Ctrl+C`).
-
 Laravel-inspired ORM and CLI for Node.js and TypeScript, with SQL and MongoDB runtime support.
+
 
 ## Latest release
 <!-- package-quick-info:start -->
