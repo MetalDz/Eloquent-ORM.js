@@ -188,6 +188,41 @@ describe("Branch coverage 100% - phase 10 CoreModel branches", () => {
     expect(collection.deleteOne).toHaveBeenNthCalledWith(2, { _id: "mongo-id" });
   });
 
+  test("mongo find/delete pass transaction options when bound to a mongo transaction context", async () => {
+    const mockSession = { id: "session-1" };
+    const collection = {
+      findOne: jest.fn(async () => ({ id: 7, name: "Mona" })),
+      deleteOne: jest.fn(async () => ({ deletedCount: 1 })),
+    };
+    const mongoDb = {
+      collection: jest.fn(() => collection),
+    };
+    const transactionContext = {
+      connectionName: "mongo",
+      driver: "mongo",
+      db: mongoDb,
+      session: mockSession,
+      collection: jest.fn(() => collection),
+    };
+
+    const model = new CoreMongoModel();
+    const bound = model.useTransaction(transactionContext as any);
+
+    const found = await bound.find(7);
+    await bound.delete(7);
+
+    expect(found).toBeInstanceOf(CoreMongoModel);
+    expect(transactionContext.collection).toHaveBeenCalledWith("users");
+    expect(collection.findOne).toHaveBeenCalledWith(
+      { $or: [{ id: 7 }, { _id: 7 }] },
+      { session: mockSession }
+    );
+    expect(collection.deleteOne).toHaveBeenCalledWith(
+      { $or: [{ id: 7 }, { _id: 7 }] },
+      { session: mockSession }
+    );
+  });
+
   test("MongoModel rejects non-mongo connection names", () => {
     class InvalidMongoModel extends MongoModel {
       constructor() {
