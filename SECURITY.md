@@ -1,6 +1,6 @@
 # Security Policy
 
-Current package version: `1.4.0`
+Current package version: `1.4.1`
 
 Last updated: 2026-12-08
 

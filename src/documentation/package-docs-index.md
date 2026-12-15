@@ -1,6 +1,6 @@
 # EloquentJS Package Docs
 
-Version: `1.4.0`
+Version: `1.4.1`
 
 Last updated: 2026-03-14
 

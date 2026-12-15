@@ -21,11 +21,11 @@ Laravel-inspired ORM and CLI for Node.js and TypeScript, with SQL and MongoDB ru
 <!-- package-quick-info:start -->
 Quick info:
 - Package: `@alpha.consultings/eloquent-orm.js`
-- Version: `v1.4.0`
-- Latest release: `v1.4.0 latest`
-- What's new: [Implemented the CI and packaging fixes. The application’s runtime defaults were not changed, and better-sqlite3 remains ^13.2.0. (plus 2 more documented changes).](https://alphaconsultings.mintlify.app/release/latest-release-summary)
-- Old release: `v1.3.0`
-- Latest update: Implemented the CI and packaging fixes. The application’s runtime defaults were not changed, and better-sqlite3 remains ^13.2.0.; The CLI has a shebang, but the build emitted dist/cli/eloquent.js without execute permission (644). npm’s eloquent symlink therefore failed with Permission denied.; Add AI-assisted init and database selection
+- Version: `v1.4.1`
+- Latest release: `v1.4.1 latest`
+- What's new: [Release:** pin conventional-changelog-writer to v9 for conventionalcommits preset (plus 8 more documented changes).](https://alphaconsultings.mintlify.app/release/latest-release-summary)
+- Old release: `v1.4.0`
+- Latest update: **release:** pin conventional-changelog-writer to v9 for conventionalcommits preset; Add Codecov upload step and README badges; Adding realtime Test with codecove; Fix docker-compose.coverage-debag.yml mkdir .../reports/reports: permission denied; Fixing readme, adding badge test graph; Fixing readme, adding codecov badge; Fixing readme, adding codecov badge & test graph; Cover mongo find/delete transaction options branches in CoreModel; **release:** include doc and test commits in changelog and track .md assets
 - Official docs: https://alphaconsultings.mintlify.app
 - Quick start: https://alphaconsultings.mintlify.app/getting-started/quick-start
 - Release history: https://alphaconsultings.mintlify.app/release/history
