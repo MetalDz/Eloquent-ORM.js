@@ -121,7 +121,8 @@
     "test:pack-smoke:docker": "docker compose -f docker-compose.coverage-debug.yml build --no-cache pack-smoke && docker compose -f docker-compose.coverage-debug.yml run --rm pack-smoke",
     "dev": "ts-node src/index.ts",
     "cli": "ts-node bin/eloquent.ts",
-    "release": "npm run docs:sync-package-metadata && npm run docs:sync-supported && semantic-release"
+    "release": "npm run docs:sync-package-metadata && npm run docs:sync-supported && semantic-release",
+    "release:dry-run": "npm run docs:sync-package-metadata && npm run docs:sync-supported && semantic-release --dry-run"
   },
   "dependencies": {
     "@faker-js/faker": "^10.1.0",
@@ -186,6 +187,7 @@
   "overrides": {
     "@mintlify/link-rot": {
       "@mintlify/scraping": "4.0.688"
-    }
+    },
+    "conventional-changelog-writer": "^9.0.0"
   }
 }
