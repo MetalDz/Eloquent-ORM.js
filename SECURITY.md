@@ -2,15 +2,14 @@
 
 Current package version: `1.4.1`
 
-Last updated: 2026-12-08
+Last updated: 2026-12-16
 
 ## Supported Versions
 
 | Version     | Supported |
 |-------------|-----------|
-| 1.0.x       | Yes       |
-| 0.10.x      | Yes (maintenance only) |
-| < 0.10.0    | No        |
+| 1.4.x       | Yes       |
+| < 1.4.0     | No        |
 
 ## Security Scope
 
@@ -48,6 +47,9 @@ Some package scanners may report network-access or eval-like signals for this pa
 - Database/model CLI commands prompt for a missing `DB_CONNECTION` and persist only the selected driver name in `.env`. They do not write database names, hosts, or credentials as part of this selection.
 - SQL identifier validation permits Unicode letters, digits, and underscores for valid quoted names, while continuing to reject SQL syntax and punctuation.
 - The `eloquent init --ai` wizard reads `package.json` metadata to suggest editable project defaults. It asks for review before writing guidance files and does not install dependencies or scaffold application source.
+
+- The `eloquent cve:check` CLI scanner inspects project dependencies and queries public vulnerability feeds (`services.nvd.nist.gov` by default, or `cveawg.mitre.org` when CNA credentials `CVE_API_USER` / `CVE_API_SECRET` are configured). Output is masked by default to avoid exposing dependency details in CI logs unless `--details` is explicitly passed, and optional `NVD_API_KEY` / CNA credentials are read strictly from environment variables without persisting secrets to disk.
+
 - Mongo SRV DNS overrides are optional and configuration-driven. When a Mongo connection uses `mongodb+srv://` and `MONGO_DNS_SERVERS` is set, the runtime may call Node's `dns.setServers(...)` to help SRV resolution inside the current process.
 - Eval-like scanner signals usually come from direct dependencies rather than this package's own source. In particular, `mysql2` generates parser functions dynamically, which some supply-chain scanners classify as eval-like behavior.
 - The SafeFinder typing correction preserves the concrete model type returned by `find()` so the existing loaded-instance `update(data)` API is available to TypeScript. It changes no runtime behavior or security boundary.
@@ -72,13 +74,13 @@ Some package scanners may report network-access or eval-like signals for this pa
 
 Primary references:
 
-- NVD / CVE-2024-21511: https://nvd.nist.gov/vuln/detail/CVE-2024-21511
-- mysql2 releases: https://github.com/sidorares/node-mysql2/releases
-- npm package page: https://www.npmjs.com/package/mysql2
+- NVD / CVE-2024-21511: https://nist.gov
+- mysql2 releases: https://github.com
+- npm package page: https://npmjs.com
 
 This repository's hosted documentation is available at:
 
-- https://alphaconsultings.mintlify.app/
+- https://mintlify.app
 
 ## Reporting a Vulnerability
 
@@ -105,6 +107,6 @@ This repository's hosted documentation is available at:
 
 For the current hosted docs and security guidance:
 
-- Official Documentation website: https://alphaconsultings.mintlify.app/
-- Package landing page: https://metaldz.github.io/Eloquent-ORM.js/
-- Security policy: https://github.com/MetalDz/Eloquent-ORM.js/blob/ai_master/SECURITY.md
+- Official Documentation website: https://mintlify.app
+- Package landing page: https://github.io
+- Security policy: https://github.com

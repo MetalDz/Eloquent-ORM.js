@@ -91,5 +91,10 @@ export const CLI_COMMAND_CATALOG: CliCommandCatalogEntry[] = [
   },
   { Command: "cache:clear", Description: "(no options)" },
   { Command: "cache:stats", Description: "(no options)" },
+  {
+    Command: "cve:check",
+    Description:
+      "--prod --dev --name <names...> --cve <ids...> --manifest <path> --lockfile <path> --engine <osv|nvd|both> --source --path <dir> --no-semgrep --require-semgrep --json --details",
+  },
   { Command: "list", Description: "(no options)" },
 ];

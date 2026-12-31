@@ -388,6 +388,29 @@ Start with:
 
 ## Security / Runtime Behavior
 
+## Built-in CVE Security Auditing (`eloquent cve:check`)
+
+Unlike Laravel Artisan or standard Node.js ORMs that rely solely on external security tools, **`@alpha.consultings/eloquent-orm.js` includes a native CVE scanner** directly inside its CLI—powered by the NIST National Vulnerability Database (NVD):
+
+- **Zero-Config Public Fallback:** Works out of the box against the public NVD API, with optional `NVD_API_KEY` support for higher CI/CD rate limits.
+- **Safe Masked Output by Default:** Prevents leaking sensitive dependency versions or vulnerability details in shared CI logs unless `--details` is explicitly enabled in development.
+- **CI/CD & Production Ready:** Supports scanning production dependencies only (`--prod`), targeting specific packages/CVEs (`--name`, `--cve`), and emitting machine-readable `--json` output.
+
+```bash
+# Scan project dependencies (masked output by default)
+npx eloquent cve:check
+
+# Scan production dependencies only
+npx eloquent cve:check --prod
+
+# Check specific packages or CVE IDs
+npx eloquent cve:check --name lodash express --cve CVE-2021-44228
+
+# Show full details (dev-only, opt-in) or JSON for CI pipelines
+npx eloquent cve:check --details
+npx eloquent cve:check --json
+```
+
 ### Package dependency security audit - 2026-12-06
 
 - The package's production dependency audit, `npm audit --omit=dev`, reports `0` vulnerabilities across all severities.

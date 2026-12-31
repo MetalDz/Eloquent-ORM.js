@@ -10,7 +10,7 @@ type AppSmokeAttrs = {
 
 export class AppSmoke extends SqlModel<AppSmokeAttrs> {
   static tableName = "appsmokes";
-  static connectionName = process.env.DB_CONNECTION ?? "mysql";
+  static connectionName = "mysql";
   static morphAlias = "appsmokes";
 
   static schema = {
@@ -39,7 +39,7 @@ export class AppSmoke extends SqlModel<AppSmokeAttrs> {
    */
 
   constructor() {
-    super("appsmokes", process.env.DB_CONNECTION ?? "mysql");
+    super("appsmokes", "mysql");
   }
 }
 

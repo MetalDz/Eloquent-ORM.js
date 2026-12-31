@@ -1,0 +1,94 @@
+rules:
+  - id: js-sql-injection-concat
+    languages:
+      - javascript
+      - typescript
+    severity: ERROR
+    message: Possible SQL injection. User-controlled data is concatenated into a
+      SQL query string. Use parameterized queries or an ORM query builder instead.
+    patterns:
+      - pattern-either:
+          - pattern: |
+              $QUERY = "...$SINK..." + $USER_INPUT
+          - pattern: |
+              $QUERY = "...$SINK..." + $USER_INPUT + ...
+          - pattern: |
+              $QUERY = `...$SINK...${$USER_INPUT}`
+          - pattern: |
+              $QUERY = "...$SINK..." . $USER_INPUT
+          - pattern: |
+              $QUERY = "...$SINK..." . $USER_INPUT . ...
+      - metavariable-regex:
+          metavariable: $SINK
+          regex: (?i)(select|insert|update|delete|from|where|order\s+by|group\s+by)
+    metadata:
+      cwe:
+        - "CWE-89"
+      category: security
+      technology:
+        - javascript
+        - typescript
+
+  - id: js-sql-injection-query-builder
+    languages:
+      - javascript
+      - typescript
+    severity: ERROR
+    message: Possible SQL injection. A SQL query is built by interpolating
+      user-controlled data. Use parameterized queries or an ORM query builder.
+    patterns:
+      - pattern-either:
+          - pattern: |
+              $DB.query("...$SINK..." + $USER_INPUT)
+          - pattern: |
+              $DB.query(`...$SINK...${$USER_INPUT}`)
+          - pattern: |
+              $DB.execute("...$SINK..." + $USER_INPUT)
+          - pattern: |
+              $DB.execute(`...$SINK...${$USER_INPUT}`)
+          - pattern: |
+              $DB.raw("...$SINK..." + $USER_INPUT)
+          - pattern: |
+              $DB.raw(`...$SINK...${$USER_INPUT}`)
+      - metavariable-regex:
+          metavariable: $SINK
+          regex: (?i)(select|insert|update|delete|from|where)
+    metadata:
+      cwe:
+        - "CWE-89"
+      category: security
+      technology:
+        - javascript
+        - typescript
+
+  - id: js-sql-injection-orm-where
+    languages:
+      - javascript
+      - typescript
+    severity: ERROR
+    message: Possible SQL injection. A raw SQL fragment is passed to an ORM
+      where/orderBy clause. Use the ORM's parameterized query builder instead.
+    patterns:
+      - pattern-either:
+          - pattern: |
+              $ORM.whereRaw("...$SINK..." + $USER_INPUT)
+          - pattern: |
+              $ORM.whereRaw(`...$SINK...${$USER_INPUT}`)
+          - pattern: |
+              $ORM.orderByRaw("...$SINK..." + $USER_INPUT)
+          - pattern: |
+              $ORM.orderByRaw(`...$SINK...${$USER_INPUT}`)
+          - pattern: |
+              $ORM.selectRaw("...$SINK..." + $USER_INPUT)
+          - pattern: |
+              $ORM.selectRaw(`...$SINK...${$USER_INPUT}`)
+      - metavariable-regex:
+          metavariable: $SINK
+          regex: (?i)(select|insert|update|delete|from|where)
+    metadata:
+      cwe:
+        - "CWE-89"
+      category: security
+      technology:
+        - javascript
+        - typescript

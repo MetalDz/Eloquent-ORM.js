@@ -76,6 +76,7 @@
         "pages": [
           "cli/commands",
           "cli/generators",
+          "cli/cve-check",
           "cli/production-safety",
           "cli/test-matrix"
         ]
