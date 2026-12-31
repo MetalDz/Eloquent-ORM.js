@@ -9,6 +9,7 @@
     "strictNullChecks": true,
     "noImplicitThis": true,
     "noUnusedParameters": false,
+    "types": ["node", "jest", "semgrep"],
     "paths": {
       "eloquentjs": ["./src/index.ts"],
       "eloquentjs/Model": ["./src/Model.ts"],
